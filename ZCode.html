@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Z编程</title>
+  <script>setTimeout(function(){var l=document.getElementById('globalLoader');if(l&&!l.classList.contains('hidden')){l.classList.add('hidden');console.warn('CDN资源加载超时');}},3000);</script>
+  <link rel="stylesheet" href="libs/fontawesome/css/all.min.css">
+  <script src="libs/blockly/blockly.min.js"></script>
+  <script src="libs/blockly/javascript_compressed.js"></script>
+  <script src="libs/blockly/msg/zh-hans.js"></script>
+  <style>
+    * { margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent; }
+    ::-webkit-scrollbar { width:5px;height:5px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.1);border-radius:3px; }
+    ::-webkit-scrollbar-thumb:hover { background:rgba(255,255,255,0.18); }
+    :root {
+      --glass-bg:rgba(18,22,28,0.88);--glass-border:rgba(255,255,255,0.08);
+      --glass-shadow:0 8px 32px rgba(0,0,0,0.45),0 2px 8px rgba(0,0,0,0.2),inset 0 1px 0 rgba(255,255,255,0.06);
+      --text-primary:#e8eaed;--text-secondary:#9aa0a6;--accent:#8ab4f8;--accent-soft:rgba(138,180,248,0.15);
+      --card-bg:rgba(28,32,38,0.85);--hover-bg:rgba(255,255,255,0.06);--separator:rgba(255,255,255,0.06);
+      --terminal-bg:#0d1117;--terminal-text:#c9d1d9;--danger:#f28b82;--danger-soft:rgba(242,139,130,0.15);
+      --success:#81c995;--warn:#fdd663;
+      --backdrop-blur:blur(24px);--font-mono:'SF Mono','Fira Code','Cascadia Code',monospace;
+      --blockly-bg:#0d1117;--toolbox-bg:rgba(22,27,34,0.96);
+    }
+    body.light { --glass-bg:rgba(248,249,250,0.92);--glass-border:rgba(0,0,0,0.08);--glass-shadow:0 8px 32px rgba(0,0,0,0.08),0 2px 8px rgba(0,0,0,0.04),inset 0 1px 0 rgba(255,255,255,0.8);--text-primary:#202124;--text-secondary:#5f6368;--accent:#1a73e8;--accent-soft:rgba(26,115,232,0.12);--card-bg:rgba(255,255,255,0.85);--hover-bg:rgba(0,0,0,0.04);--separator:rgba(0,0,0,0.06);--terminal-bg:#f8f9fa;--terminal-text:#202124;--danger:#d93025;--danger-soft:rgba(217,48,37,0.1);--success:#188038;--warn:#ea8600;--blockly-bg:#f8f9fa;--toolbox-bg:rgba(255,255,255,0.96); }
+    body { background:linear-gradient(145deg,#0d1117 0%,#161b22 40%,#0d1117 100%);font-family:-apple-system,'SF Pro Text','PingFang SC','Helvetica Neue',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden;color:var(--text-primary);user-select:none;-webkit-user-select:none;transition:background .4s ease; }
+    body.light { background:linear-gradient(145deg,#e8eaed 0%,#f1f3f4 50%,#e8eaed 100%); }
+    body::before { content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(138,180,248,0.03) 0%,transparent 60%),radial-gradient(ellipse at 70% 80%,rgba(138,180,248,0.02) 0%,transparent 60%);pointer-events:none;z-index:0; }
+    .global-loader { position:fixed;inset:0;background:rgba(13,17,23,.95);backdrop-filter:blur(32px);z-index:10000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;transition:opacity .5s,visibility .5s; }
+    .global-loader.hidden { opacity:0;visibility:hidden;pointer-events:none; }
+    .loader-text { color:#e8eaed;font-size:1rem;letter-spacing:4px;animation:pulse 1.5s ease-in-out infinite;margin-top:4px; }
+    @keyframes pulse { 0%,100%{opacity:.4}50%{opacity:1} }
+    @keyframes slideUp { from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)} }
+    .top-bar { background:var(--glass-bg);backdrop-filter:var(--backdrop-blur);-webkit-backdrop-filter:var(--backdrop-blur);border-bottom:1px solid var(--glass-border);padding:8px 20px;display:flex;justify-content:space-between;align-items:center;z-index:100;box-shadow:var(--glass-shadow);gap:12px;flex-shrink:0; }
+    .brand { display:flex;align-items:center;gap:12px; }
+    .brand-icon { background:linear-gradient(135deg,#8ab4f8,#669df6);width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#0d1117;box-shadow:0 4px 12px rgba(138,180,248,.3); }
+    .brand-text { font-weight:700;font-size:1.15rem;letter-spacing:-.3px;background:linear-gradient(135deg,#e8eaed,#8ab4f8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+    body.light .brand-text { background:linear-gradient(135deg,#202124,#1a73e8);-webkit-background-clip:text; }
+    .author-tag { font-size:.65rem;color:var(--text-secondary);background:var(--accent-soft);padding:2px 10px;border-radius:12px; }
+    .toolbar-actions { display:flex;gap:6px;align-items:center;flex-wrap:wrap; }
+    .btn { background:rgba(255,255,255,.04);border:1px solid var(--glass-border);color:var(--text-secondary);padding:7px 13px;border-radius:8px;font-size:.8rem;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s ease;white-space:nowrap; }
+    .btn i { font-size:.85rem; }
+    .btn:hover { background:rgba(255,255,255,.1);color:var(--text-primary);border-color:rgba(255,255,255,.15);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.15); }
+    .btn:active { transform:translateY(0); }
+    .btn-run { background:linear-gradient(135deg,#8ab4f8,#669df6);border:none;color:#0d1117;font-weight:600;box-shadow:0 4px 14px rgba(138,180,248,.35); }
+    .btn-run:hover { background:linear-gradient(135deg,#9cc0fa,#7dabf7);color:#0d1117;box-shadow:0 6px 20px rgba(138,180,248,.45); }
+    .btn-danger { color:var(--danger);border-color:var(--danger-soft); }
+    .btn-danger:hover { background:var(--danger-soft);color:var(--danger); }
+    .theme-toggle { background:var(--card-bg);border-radius:8px;padding:3px;display:flex;gap:2px;position:relative;overflow:hidden;border:1px solid var(--glass-border); }
+    .theme-indicator { position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 4px);background:var(--accent-soft);border-radius:6px;z-index:0;transition:left .3s cubic-bezier(.34,1.56,.64,1),width .3s; }
+    .theme-btn { background:transparent;border:none;font-size:.85rem;padding:6px 12px;border-radius:6px;color:var(--text-secondary);cursor:pointer;transition:color .2s;position:relative;z-index:1;flex:1;text-align:center; }
+    .theme-btn.active { color:var(--accent); }
+    .main-area { display:flex;flex:1;min-height:0;position:relative;z-index:1; }
+    #blocklyDiv { flex:1;min-height:0;background:transparent!important; }
+    .side-panel { width:0;overflow:hidden;background:var(--card-bg);border-left:1px solid var(--separator);transition:width .3s ease;display:flex;flex-direction:column; }
+    .side-panel.open { width:340px; }
+    .side-header { padding:10px 16px;border-bottom:1px solid var(--separator);display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:600;color:var(--text-secondary); }
+    .side-header button { background:none;border:none;color:var(--text-secondary);cursor:pointer;padding:4px 8px;border-radius:6px;transition:background .2s; }
+    .side-header button:hover { background:var(--hover-bg); }
+    .side-content { flex:1;overflow-y:auto;padding:14px;font-family:var(--font-mono);font-size:.72rem;white-space:pre;color:var(--terminal-text);line-height:1.6; }
+    .blocklyToolboxDiv { background:var(--toolbox-bg)!important;backdrop-filter:blur(16px)!important;border-right:1px solid var(--separator)!important;width:190px!important;min-width:190px!important;overflow-y:auto!important;padding:6px 0!important; }
+    .blocklyTreeRow { padding:2px 10px!important;margin:2px 8px!important;border-radius:6px!important;transition:all .15s ease!important;line-height:28px!important;position:relative!important; }
+    .blocklyTreeRow:hover { background:var(--hover-bg)!important;transform:translateX(2px)!important; }
+    .blocklyTreeRow.blocklyTreeSelected { background:var(--accent-soft)!important; }
+    .blocklyTreeRow.blocklyTreeSelected::before { content:'';position:absolute;left:0;top:4px;bottom:4px;width:2px;background:var(--accent);border-radius:2px; }
+    .blocklyTreeIcon { display:none!important; }
+    .blocklyTreeLabel { padding:0!important;font-size:12px!important;font-weight:500!important;color:var(--text-secondary)!important;letter-spacing:.2px!important; }
+    .blocklyTreeSelected .blocklyTreeLabel { color:var(--accent)!important; }
+    .blocklyTrash { background:rgba(255,255,255,.03);border-radius:8px;padding:4px;margin:0 4px;backdrop-filter:blur(8px); }
+    .blocklyZoom { filter:drop-shadow(0 2px 8px rgba(0,0,0,.4)); }
+    body.light .blocklyZoom { filter:drop-shadow(0 2px 8px rgba(0,0,0,.1)); }
+    .output-panel { background:var(--terminal-bg);border-top:1px solid var(--separator);color:var(--terminal-text);font-family:var(--font-mono);font-size:.78rem;transition:max-height .35s cubic-bezier(.4,0,.2,1);overflow:hidden;flex-shrink:0;z-index:50; }
+    .output-panel.collapsed { max-height:36px!important; }
+    .output-header { display:flex;justify-content:space-between;align-items:center;padding:6px 16px;background:var(--terminal-bg);cursor:pointer;border-bottom:1px solid var(--separator); }
+    .output-label { font-weight:600;font-size:.65rem;text-transform:uppercase;color:var(--text-secondary);display:flex;align-items:center;gap:6px;letter-spacing:.5px; }
+    .output-dot { width:6px;height:6px;border-radius:50%;background:var(--success);display:inline-block; }
+    .output-dot.running { background:var(--warn);animation:pulse .8s infinite; }
+    .output-dot.error { background:var(--danger); }
+    .output-content { padding:10px 16px;max-height:180px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;line-height:1.6;background:var(--terminal-bg); }
+    .output-content div { animation:slideUp .2s ease; }
+    .collapse-arrow { transition:transform .25s;font-size:.65rem;display:inline-block;color:var(--text-secondary); }
+    .collapsed .collapse-arrow { transform:rotate(-90deg); }
+    .fullscreen-overlay { position:fixed;inset:0;background:#0d1117;z-index:9999;display:none;flex-direction:column;font-family:var(--font-mono);animation:slideUp .3s ease; }
+    .fullscreen-overlay.active { display:flex; }
+    .fullscreen-header { display:flex;justify-content:space-between;align-items:center;padding:10px 20px;background:#161b22;border-bottom:1px solid rgba(255,255,255,.06); }
+    .fullscreen-output { flex:1;padding:24px;overflow-y:auto;white-space:pre-wrap;color:#c9d1d9;font-size:.9rem;line-height:1.7; }
+    .btn-close-full { background:none;border:none;color:#8b949e;font-size:1.3rem;cursor:pointer;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all .2s; }
+    .btn-close-full:hover { background:rgba(255,255,255,.08);color:#fff; }
+    .toast { position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(13,17,23,.9);backdrop-filter:blur(16px);color:#e8eaed;padding:10px 24px;border-radius:10px;font-size:.82rem;z-index:10001;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.34,1.56,.64,1);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.3); }
+    .toast.show { opacity:1;transform:translateX(-50%) translateY(0); }
+    .badge { display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:.6rem;padding:1px 8px;border-radius:4px;margin-left:4px;font-weight:600; }
+    @media(max-width:768px){ .btn { padding:5px 10px;font-size:.72rem; } .brand-text { font-size:1rem; } .side-panel.open { width:260px; } .blocklyToolboxDiv { width:160px!important;min-width:160px!important; } }
+    /* ===== 积木块美化 ===== */
+    .blocklyBlock { }
+    .blocklyPath { filter:drop-shadow(0 2px 6px rgba(0,0,0,0.35));transition:filter .2s; }
+    .blocklyBlock:hover > .blocklyPath { filter:drop-shadow(0 4px 12px rgba(0,0,0,0.45)); }
+    .blocklyText { font-weight:600!important;letter-spacing:.3px!important;font-size:12px!important; }
+    .blocklyFieldLabel { font-weight:600!important; }
+    .blocklyHighlighted > .blocklyPath { stroke:var(--accent)!important;stroke-width:2.5!important;filter:drop-shadow(0 0 8px rgba(138,180,248,0.4))!important; }
+    .blocklySelected > .blocklyPath { stroke:var(--accent)!important;stroke-width:2!important; }
+    .blocklyInsertionMarker > .blocklyPath { fill:rgba(138,180,248,0.15)!important;stroke:var(--accent)!important; }
+    .blocklyMutatorBackground { fill:var(--card-bg)!important;stroke:var(--separator)!important; }
+    .blocklyFlyout { background:rgba(255,255,255,0.02)!important;border-right:1px solid var(--separator)!important; }
+    .blocklyFlyoutScroll { background:transparent!important; }
+    .blocklyFlyout .blocklyPath { filter:drop-shadow(0 1px 3px rgba(0,0,0,0.25)); }
+    .blocklyToolboxDiv::-webkit-scrollbar { width:3px; }
+    .blocklyToolboxDiv::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.08);border-radius:2px; }
+    .blocklyToolboxDiv::-webkit-scrollbar-thumb:hover { background:rgba(255,255,255,0.15); }
+    body.light .blocklyFlyout { background:rgba(0,0,0,0.015)!important; }
+    body.light .blocklyPath { filter:drop-shadow(0 1px 4px rgba(0,0,0,0.12)); }
+    body.light .blocklyBlock:hover > .blocklyPath { filter:drop-shadow(0 3px 10px rgba(0,0,0,0.18)); }
+    /* ===== 工作区网格 ===== */
+    .blocklySvg { background:transparent!important; }
+    .blocklyMainBackground { fill:transparent!important; }
+    .blocklyGridPattern line { stroke:rgba(255,255,255,0.04)!important;stroke-width:.5!important; }
+    body.light .blocklyGridPattern line { stroke:rgba(0,0,0,0.05)!important; }
+    .blocklyScrollbarHandle { fill:rgba(255,255,255,0.12)!important;transition:fill .2s; }
+    .blocklyScrollbarHandle:hover { fill:rgba(255,255,255,0.22)!important; }
+    body.light .blocklyScrollbarHandle { fill:rgba(0,0,0,0.1)!important; }
+    body.light .blocklyScrollbarHandle:hover { fill:rgba(0,0,0,0.18)!important; }
+    .blocklyScrollbarBackground { fill:transparent!important; }
+    /* ===== 顶部栏按钮分组 ===== */
+    .btn-group { display:flex;gap:3px;align-items:center;padding:0 4px;border-right:1px solid var(--separator);margin-right:4px; }
+    .btn-group:last-child { border-right:none; }
+    .btn-group .btn { padding:6px 10px;font-size:.75rem; }
+    .btn-group .btn i { font-size:.8rem; }
+    /* ===== 输出面板美化 ===== */
+    .output-content { font-size:.75rem;line-height:1.7;padding:8px 16px; }
+    .output-content div:first-child { color:var(--text-secondary); }
+    .output-content .output-err { color:var(--danger); }
+    .output-content .output-ok { color:var(--success); }
+    .output-content .output-warn { color:var(--warn); }
+    .output-header { padding:5px 16px; }
+    .output-label { font-size:.6rem;letter-spacing:.8px; }
+    .output-panel { border-top:1px solid var(--separator); }
+    /* ===== Toast 位置微调 ===== */
+    .toast { bottom:60px;font-size:.78rem;padding:8px 20px; }
+    /* ===== 侧边代码面板美化 ===== */
+    .side-content { flex:1;overflow:hidden;position:relative; }
+    .side-content textarea { width:100%;height:100%;padding:12px 16px;font-family:var(--font-mono);font-size:.7rem;line-height:1.6;color:var(--terminal-text);background:rgba(0,0,0,0.15);border:none;outline:none;resize:none;tab-size:2;white-space:pre;overflow-y:auto; }
+    .side-content textarea:focus { background:rgba(0,0,0,0.2); }
+    body.light .side-content textarea { background:rgba(0,0,0,0.02);color:#202124; }
+    body.light .side-content textarea:focus { background:rgba(0,0,0,0.04); }
+    .side-header { font-size:.75rem;padding:8px 16px; }
+    .side-header .sync-btn { background:none;border:none;color:var(--text-secondary);cursor:pointer;padding:2px 6px;border-radius:4px;transition:all .2s;font-size:.75rem;margin-left:auto; }
+    .side-header .sync-btn:hover { color:var(--accent);background:var(--accent-soft); }
+    /* ===== 全屏终端美化 ===== */
+    .fullscreen-header { padding:8px 20px; }
+    .fullscreen-output { font-size:.85rem;line-height:1.8;padding:20px 24px; }
+    /* ===== 加载动画 ===== */
+    .loader-spinner { width:40px;height:40px;border:4px solid rgba(255,255,255,0.08);border-top-color:#8ab4f8;border-radius:50%;animation:spin .8s linear infinite;box-shadow:0 0 20px rgba(138,180,248,0.15); }
+    @keyframes spin { to{transform:rotate(360deg)} }
+  </style>
+</head>
+<body>
+  <div class="global-loader" id="globalLoader">
+    <div class="loader-spinner"></div>
+    <div class="loader-text">Z编程 加载中...</div>
+  </div>
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fas fa-cube"></i></div>
+      <span class="brand-text">Z编程</span>
+      <span class="author-tag">Z-Team</span>
+      <span class="badge">v1.0</span>
+    </div>
+    <div class="toolbar-actions">
+      <div class="btn-group">
+        <button class="btn btn-run" id="runBtn"><i class="fas fa-play"></i> 运行</button>
+        <button class="btn" id="fullBtn"><i class="fas fa-expand"></i> 全屏</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn" id="codeBtn"><i class="fas fa-code"></i> 代码</button>
+        <button class="btn" id="undoBtn"><i class="fas fa-undo"></i></button>
+        <button class="btn" id="redoBtn"><i class="fas fa-redo"></i></button>
+      </div>
+      <div class="btn-group">
+        <button class="btn" id="saveBtn"><i class="fas fa-save"></i> 保存.zc</button>
+        <button class="btn" id="loadBtn"><i class="fas fa-folder-open"></i> 打开.zc</button>
+        <button class="btn" id="exportBtn"><i class="fas fa-file-export"></i> 导出HTML</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-danger" id="clearBtn"><i class="fas fa-trash-can"></i> 清空</button>
+      </div>
+      <div class="theme-toggle" id="themeToggle">
+        <div class="theme-indicator" id="themeIndicator"></div>
+        <button class="theme-btn active" data-theme="dark"><i class="fas fa-moon"></i></button>
+        <button class="theme-btn" data-theme="light"><i class="fas fa-sun"></i></button>
+      </div>
+    </div>
+  </div>
+  <div class="main-area">
+    <div id="blocklyDiv"></div>
+    <div class="side-panel" id="sidePanel">
+      <div class="side-header"><span>ZCode 源码 <span class="badge">.zc</span></span><button class="sync-btn" id="applyCodeBtn" title="代码应用到积木"><i class="fas fa-arrow-left"></i></button><button class="sync-btn" id="syncCodeBtn" title="从积木同步代码"><i class="fas fa-sync-alt"></i></button><button id="closeCodeBtn"><i class="fas fa-times"></i></button></div>
+      <div class="side-content"><textarea id="codePreview" spellcheck="false" wrap="off"></textarea></div>
+    </div>
+  </div>
+  <div class="output-panel" id="outputPanel" style="max-height:240px;">
+    <div class="output-header" id="outputToggle">
+      <span class="output-label"><span class="output-dot" id="outputDot"></span> 控制台</span>
+      <span><button id="clearOutputBtn" style="background:none;border:none;color:#8b949e;cursor:pointer;"><i class="fas fa-times"></i></button> <span class="collapse-arrow">▼</span></span>
+    </div>
+    <div class="output-content" id="outputContent"></div>
+  </div>
+  <div class="fullscreen-overlay" id="fullPreview">
+    <div class="fullscreen-header">
+      <span style="color:#8b949e;"><i class="fas fa-terminal"></i> 全屏终端</span>
+      <button class="btn-close-full" id="closeFull"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="fullscreen-output" id="fpOutput"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    (function(){const $=id=>document.getElementById(id);const els={blocklyDiv:$('blocklyDiv'),outputContent:$('outputContent'),outputDot:$('outputDot'),outputPanel:$('outputPanel'),outputToggle:$('outputToggle'),fpOutput:$('fpOutput'),fullPreview:$('fullPreview'),toast:$('toast'),globalLoader:$('globalLoader'),runBtn:$('runBtn'),fullBtn:$('fullBtn'),saveBtn:$('saveBtn'),loadBtn:$('loadBtn'),clearBtn:$('clearBtn'),closeFull:$('closeFull'),clearOutputBtn:$('clearOutputBtn'),themeToggle:$('themeToggle'),themeIndicator:$('themeIndicator'),codeBtn:$('codeBtn'),closeCodeBtn:$('closeCodeBtn'),sidePanel:$('sidePanel'),codePreview:$('codePreview'),undoBtn:$('undoBtn'),redoBtn:$('redoBtn'),exportBtn:$('exportBtn'),syncCodeBtn:$('syncCodeBtn'),applyCodeBtn:$('applyCodeBtn')};let workspace,toastTimer,undoStack=[],redoStack=[],undoSkip=0,codeDirty=false;const STORAGE_KEY='zcode_workspace_v6';
+    function showToast(msg){clearTimeout(toastTimer);els.toast.textContent=msg;els.toast.classList.add('show');toastTimer=setTimeout(()=>els.toast.classList.remove('show'),2000);}
+    function clearOutput(){els.outputContent.innerHTML='';els.fpOutput.innerHTML='';els.outputDot.className='output-dot';}
+    function appendOutput(text,c){const l=document.createElement('div');l.textContent=text;els.outputContent.appendChild(l);els.outputContent.scrollTop=els.outputContent.scrollHeight;const f=document.createElement('div');f.textContent=text;els.fpOutput.appendChild(f);els.fpOutput.scrollTop=els.fpOutput.scrollHeight;}
+    function setRunningState(){els.outputDot.className='output-dot running';}
+    function setDoneState(e){els.outputDot.className='output-dot'+(e?' error':'');}
+    els.outputToggle.addEventListener('click',e=>{if(e.target.closest('button'))return;els.outputPanel.classList.toggle('collapsed');els.outputPanel.style.maxHeight=els.outputPanel.classList.contains('collapsed')?'38px':'240px';});
+    els.clearOutputBtn.addEventListener('click',clearOutput);
+    function openFullscreen(){els.fullPreview.classList.add('active');}
+    function closeFullscreen(){els.fullPreview.classList.remove('active');}
+    els.closeFull.addEventListener('click',closeFullscreen);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFullscreen();});
+    els.codeBtn.addEventListener('click',()=>{els.sidePanel.classList.toggle('open');if(els.sidePanel.classList.contains('open'))syncCode();});
+    els.closeCodeBtn.addEventListener('click',()=>els.sidePanel.classList.remove('open'));
+    els.syncCodeBtn.addEventListener('click',syncCode);
+    els.applyCodeBtn.addEventListener('click',applyCodeToBlocks);
+    function syncCode(){codeDirty=false;updateCodePreview();showToast('已同步');}
+    function updateCodePreview(){try{const c=Blockly.JavaScript.workspaceToCode(workspace);els.codePreview.value=c||'// 暂无积木';codeDirty=false;}catch(e){els.codePreview.value='// 生成错误';}}
+    els.codePreview.addEventListener('input',()=>{codeDirty=true;});
+    els.codePreview.addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();const s=this.selectionStart;this.value=this.value.substring(0,s)+'  '+this.value.substring(this.selectionEnd);this.selectionStart=this.selectionEnd=s+2;}});
+    // 代码→积木（简易解析，适合常见模式）
+    function applyCodeToBlocks(){
+      if(!workspace){showToast('未就绪');return}
+      const code=els.codePreview.value;
+      if(!code.trim()){showToast('代码为空');return}
+      // 用Blockly自身生成器反向验证代码合法性，再生成XML
+      try{
+        // 逐行解析，生成XML块
+        const lines=code.split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('//'));
+        // 构建XML，开头加"开始运行"积木
+        let xml='<xml xmlns="https://developers.google.com/blockly/xml"><block type="start">';
+        let hasBlocks=false;
+        let lastXml='';
+        for(let i=0;i<lines.length;i++){
+          const line=lines[i];
+          let blockXml='';
+          // 识别语句类型
+          const printMatch=line.match(/^__print\((.+)\);?$/);
+          const varSetMatch=line.match(/^__vars\["([^"]+)"\]\s*=\s*(.+);?$/);
+          const varChangeMatch=line.match(/^__vars\["([^"]+)"\]\s*\+=?\s*(.+);?$/);
+          const waitMatch=line.match(/^await\s+__sleep\((.+)\);?$/);
+          const forMatch=line.match(/^for\(let\s+__i=0;__i<(.+);__i\+\+\)\{?$/);
+          const whileMatch=line.match(/^while\((.+)\)\{?$/);
+          const ifMatch=line.match(/^if\((.+)\)\{?$/);
+          const elseMatch=line.match(/^\}\s*else\s*\{?$/);
+          const closeBrace=line.match(/^\}$/);
+          
+          if(printMatch){
+            const val=parseValue(printMatch[1]);
+            blockXml='<block type="print"><value name="A">'+val+'</value></block>';
+          }else if(varSetMatch){
+            const vn=varSetMatch[1],val=parseValue(varSetMatch[2]);
+            blockXml='<block type="var_set"><field name="VAR">'+vn+'</field><value name="VALUE">'+val+'</value></block>';
+          }else if(varChangeMatch){
+            const vn=varChangeMatch[1],val=parseValue(varChangeMatch[2]);
+            blockXml='<block type="var_change"><field name="VAR">'+vn+'</field><value name="DELTA">'+val+'</value></block>';
+          }else if(waitMatch){
+            // __sleep 接收毫秒，积木块用秒，所以除以1000
+            const sec=waitMatch[1].includes('*1000')?waitMatch[1].replace('*1000',''):waitMatch[1];
+            blockXml='<block type="wait"><value name="S"><block type="num"><field name="N">'+sec+'</field></block></value></block>';
+          }else if(forMatch){
+            // 简单重复：for的边界 + 内嵌语句
+            const times=forMatch[1];
+            let body='';
+            let j=i+1,depth=1;
+            while(j<lines.length&&depth>0){
+              if(lines[j].includes('{'))depth++;
+              if(lines[j]==='}')depth--;
+              if(depth>0)body+=lines[j]+'\n';
+              j++;
+            }
+            i=j-1;
+            blockXml='<block type="repeat"><value name="TIMES"><block type="num"><field name="N">'+times+'</field></block></value><statement name="BODY">'+parseBody(body)+'</statement></block>';
+          }else if(ifMatch){
+            const cond=ifMatch[1];
+            let thenBody='',elseBody='',j=i+1,depth=1;
+            while(j<lines.length&&depth>0){
+              if(lines[j].includes('{'))depth++;
+              if(lines[j]==='}')depth--;
+              if(lines[j].match(/^\}\s*else\s*\{/)){depth=0;continue}
+              if(depth>0&&!lines[j].match(/^\}else/))thenBody+=lines[j]+'\n';
+              j++;
+            }
+            // 检查是否有else
+            let k=j;
+            if(k<lines.length&&lines[k].match(/^\}\s*else\s*\{?$/)){
+              k++;depth=1;
+              while(k<lines.length&&depth>0){
+                if(lines[k].includes('{'))depth++;
+                if(lines[k]==='}')depth--;
+                if(depth>0)elseBody+=lines[k]+'\n';
+                k++;
+              }
+              i=k-1;
+            }else{i=j-1}
+            blockXml='<block type="ifelse"><value name="COND"><block type="txt"><field name="T">'+cond.replace(/"/g,'&quot;')+'</field></block></value><statement name="THEN">'+parseBody(thenBody)+'</statement><statement name="ELSE">'+parseBody(elseBody)+'</statement></block>';
+          }else if(whileMatch){
+            let body='',j=i+1,depth=1;
+            while(j<lines.length&&depth>0){
+              if(lines[j].includes('{'))depth++;
+              if(lines[j]==='}')depth--;
+              if(depth>0)body+=lines[j]+'\n';
+              j++;
+            }
+            i=j-1;
+            blockXml='<block type="while_loop"><value name="COND"><block type="txt"><field name="T">'+whileMatch[1].replace(/"/g,'&quot;')+'</field></block></value><statement name="BODY">'+parseBody(body)+'</statement></block>';
+          }else if(!elseMatch&&!closeBrace){
+            // 未识别的行，当作注释或跳过
+          }
+          
+          if(blockXml){
+            if(!hasBlocks){xml+=blockXml;hasBlocks=true;lastXml=blockXml;}
+            else{xml=xml.replace('</block>','<next>'+blockXml+'</next></block>');lastXml=blockXml;}
+          }
+        }
+        if(hasBlocks){xml+='</block></xml>'}else{xml='<xml xmlns="https://developers.google.com/blockly/xml"><block type="start"></block></xml>';}
+        const dom=Blockly.utils.xml.textToDom(xml);
+        workspace.clear();
+        Blockly.Xml.domToWorkspace(dom,workspace);
+        codeDirty=false;
+        showToast('已应用到积木');
+      }catch(e){showToast('转换失败: '+e.message);}
+    }
+    // 解析值表达式为积木XML
+    function parseValue(expr){
+      expr=expr.trim();
+      // 纯数字
+      if(/^-?\d+(\.\d+)?$/.test(expr))return '<block type="num"><field name="N">'+expr+'</field></block>';
+      // 字符串字面量
+      if(/^"[^"]*"$/.test(expr)||/^'[^']*'$/.test(expr))return '<block type="txt"><field name="T">'+expr.slice(1,-1)+'</field></block>';
+      // true/false
+      if(expr==='true')return '<block type="bool_true"></block>';
+      if(expr==='false')return '<block type="bool_false"></block>';
+      // __vars["name"]
+      const vMatch=expr.match(/^__vars\["([^"]+)"\]$/);
+      if(vMatch)return '<block type="var_get"><field name="VAR">'+vMatch[1]+'</field></block>';
+      // 默认用文本块
+      return '<block type="txt"><field name="T">'+expr.replace(/"/g,'&quot;')+'</field></block>';
+    }
+    // 解析语句体（递归）
+    function parseBody(body){
+      if(!body.trim())return '';
+      const lines=body.split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('//'));
+      let xml='';
+      for(const line of lines){
+        const printMatch=line.match(/^__print\((.+)\);?$/);
+        const varSetMatch=line.match(/^__vars\["([^"]+)"\]\s*=\s*(.+);?$/);
+        const waitMatch=line.match(/^await\s+__sleep\((.+)\);?$/);
+        let blockXml='';
+        if(printMatch){const val=parseValue(printMatch[1]);blockXml='<block type="print"><value name="A">'+val+'</value></block>';}
+        else if(varSetMatch){blockXml='<block type="var_set"><field name="VAR">'+varSetMatch[1]+'</field><value name="VALUE">'+parseValue(varSetMatch[2])+'</value></block>';}
+        else if(waitMatch){const s=waitMatch[1].includes('*1000')?waitMatch[1].replace('*1000',''):waitMatch[1];blockXml='<block type="wait"><value name="S"><block type="num"><field name="N">'+s+'</field></block></value></block>';}
+        if(blockXml){
+          if(!xml){xml=blockXml}else{xml=xml.replace('</block>','<next>'+blockXml+'</next></block>')}
+        }
+      }
+      return xml;
+    }
+    function pushUndo(){if(undoSkip-->0)return;try{const x=Blockly.Xml.workspaceToDom(workspace);undoStack.push(Blockly.Xml.domToText(x));if(undoStack.length>50)undoStack.shift();redoStack=[];}catch(e){}}
+    function undo(){if(!undoStack.length)return;try{redoStack.push(Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(workspace)));const x=Blockly.utils.xml.textToDom(undoStack.pop());undoSkip=1;workspace.clear();Blockly.Xml.domToWorkspace(x,workspace);updateCodePreview();}catch(e){}}
+    function redo(){if(!redoStack.length)return;try{undoStack.push(Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(workspace)));const x=Blockly.utils.xml.textToDom(redoStack.pop());undoSkip=1;workspace.clear();Blockly.Xml.domToWorkspace(x,workspace);updateCodePreview();}catch(e){}}
+    els.undoBtn.addEventListener('click',undo);els.redoBtn.addEventListener('click',redo);
+    document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='z'&&!e.shiftKey){e.preventDefault();undo();}if(e.ctrlKey&&(e.key==='y'||(e.key==='z'&&e.shiftKey))){e.preventDefault();redo();}});
+    // 导出HTML
+    els.exportBtn.addEventListener('click',()=>{if(!workspace||!workspace.getAllBlocks().length){showToast('工作区为空');return;}try{const c=Blockly.JavaScript.workspaceToCode(workspace);const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Z编程导出</title><style>body{margin:0;background:#0d1117;color:#c9d1d9;font-family:monospace;display:flex;flex-direction:column;height:100vh}#output{flex:1;padding:20px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}</style></head><body><div id="output"></div><script>const __vars={};function __print(...a){document.getElementById("output").innerHTML+=a.map(x=>x===null?"null":x===undefined?"undefined":typeof x==="object"?JSON.stringify(x):String(x)).join(" ")+"<br>";}function __sleep(ms){return new Promise(r=>setTimeout(r,ms));}(async()=>{try{'+c.replace(/`/g,'\\`').replace(/<\/script>/g,'<\\/script>')+'}catch(e){document.getElementById("output").innerHTML+="错误: "+e.message;}})();<\/script></body></html>';const b=new Blob([html],{type:'text/html'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='zcode_export.html';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);showToast('已导出HTML');}catch(e){showToast('导出失败');}});
+    // ===== ZCode v2.1 积木定义 (全新编程语言) =====
+    function initBlocks(){
+      // ---- 程序 ----
+      Blockly.Blocks.start={init(){this.jsonInit({message0:'开始运行',nextStatement:null,colour:270})}}
+      Blockly.JavaScript.start=b=>Blockly.JavaScript.statementToCode(b,'NEXT')
+      // ---- 常量 ----
+      Blockly.Blocks.num={init(){this.jsonInit({message0:'%1',args0:[{type:'field_number',name:'N',value:0}],output:'Number',colour:230})}}
+      Blockly.JavaScript.num=b=>[String(Number(b.getFieldValue('N'))),Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.txt={init(){this.jsonInit({message0:'" %1 "',args0:[{type:'field_input',name:'T',text:'你好'}],output:'String',colour:160})}}
+      Blockly.JavaScript.txt=b=>{const s=b.getFieldValue('T').replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n');return['"'+s+'"',Blockly.JavaScript.ORDER_ATOMIC]}
+      Blockly.Blocks.bool_true={init(){this.jsonInit({message0:'真',output:'Boolean',colour:210})}}
+      Blockly.JavaScript.bool_true=()=>['true',Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.bool_false={init(){this.jsonInit({message0:'假',output:'Boolean',colour:210})}}
+      Blockly.JavaScript.bool_false=()=>['false',Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.pi={init(){this.jsonInit({message0:'π 圆周率',output:'Number',colour:230})}}
+      Blockly.JavaScript.pi=()=>['Math.PI',Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.euler={init(){this.jsonInit({message0:'e 自然常数',output:'Number',colour:230})}}
+      Blockly.JavaScript.euler=()=>['Math.E',Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.phi={init(){this.jsonInit({message0:'φ 黄金分割',output:'Number',colour:230})}}
+      Blockly.JavaScript.phi=()=>['((1+Math.sqrt(5))/2)',Blockly.JavaScript.ORDER_ATOMIC]
+      // ---- 输出 ----
+      Blockly.Blocks.print={init(){this.jsonInit({message0:'打印 %1',args0:[{type:'input_value',name:'A'}],previousStatement:null,nextStatement:null,colour:160})}}
+      Blockly.JavaScript.print=b=>{const a=Blockly.JavaScript.valueToCode(b,'A',0)||'""';return'__print('+a+');\n'}
+      Blockly.Blocks.alert={init(){this.jsonInit({message0:'弹窗 %1',args0:[{type:'input_value',name:'A'}],previousStatement:null,nextStatement:null,colour:30})}}
+      Blockly.JavaScript.alert=b=>{const a=Blockly.JavaScript.valueToCode(b,'A',0)||'""';return'alert('+a+');\n'}
+      Blockly.Blocks.prompt_input={init(){this.jsonInit({message0:'询问 %1 存入答案',args0:[{type:'input_value',name:'MSG'}],colour:30,previousStatement:null,nextStatement:null})}}
+      Blockly.JavaScript.prompt_input=b=>{const m=Blockly.JavaScript.valueToCode(b,'MSG',0)||'""';return'__vars["答案"]=prompt('+m+');\n'}
+      Blockly.Blocks.answer={init(){this.jsonInit({message0:'答案',output:'String',colour:30})}}
+      Blockly.JavaScript.answer=()=>['(__vars["答案"]||"")',Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.confirm_dialog={init(){this.jsonInit({message0:'确认框 %1',args0:[{type:'input_value',name:'MSG',check:'String'}],output:'Boolean',colour:30})}}
+      Blockly.JavaScript.confirm_dialog=b=>['confirm('+(Blockly.JavaScript.valueToCode(b,'MSG',0)||'""')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.copy_clipboard={init(){this.jsonInit({message0:'复制 %1 到剪贴板',args0:[{type:'input_value',name:'V'}],previousStatement:null,nextStatement:null,colour:30})}}
+      Blockly.JavaScript.copy_clipboard=b=>{const v=Blockly.JavaScript.valueToCode(b,'V',0)||'""';return'navigator.clipboard.writeText(String('+v+'));\n'}
+      Blockly.Blocks.open_url={init(){this.jsonInit({message0:'打开网页 %1',args0:[{type:'input_value',name:'URL',check:'String'}],previousStatement:null,nextStatement:null,colour:30})}}
+      Blockly.JavaScript.open_url=b=>'window.open('+(Blockly.JavaScript.valueToCode(b,'URL',0)||'""')+',"_blank");\n'
+      Blockly.Blocks.reload_page={init(){this.jsonInit({message0:'刷新页面',previousStatement:null,nextStatement:null,colour:30})}}
+      Blockly.JavaScript.reload_page=()=>'location.reload();\n'
+      Blockly.Blocks.download_file={init(){this.jsonInit({message0:'下载文件 内容%1 文件名%2',args0:[{type:'input_value',name:'CONTENT'},{type:'input_value',name:'FILENAME',check:'String'}],previousStatement:null,nextStatement:null,colour:30})}}
+      Blockly.JavaScript.download_file=b=>{const c=Blockly.JavaScript.valueToCode(b,'CONTENT',0)||'""';const f=Blockly.JavaScript.valueToCode(b,'FILENAME',0)||'"file.txt"';return'const _b=new Blob(['+c+']);const _u=URL.createObjectURL(_b);const _a=document.createElement("a");_a.href=_u;_a.download='+f+';_a.click();URL.revokeObjectURL(_u);\n'}
+      // ---- 数学全系 ----
+      const mOps=[{t:'math_add',s:'+'},{t:'math_sub',s:'-'},{t:'math_mul',s:'×'},{t:'math_div',s:'÷'},{t:'math_mod',s:'%'},{t:'math_pow',s:'^'}];const mMap={math_add:'+',math_sub:'-',math_mul:'*',math_div:'/',math_mod:'%',math_pow:'Math.pow'}
+      mOps.forEach(o=>{Blockly.Blocks[o.t]={init(){this.jsonInit({message0:o.s+' %1 %2 %3',args0:[{type:'input_value',name:'A',check:'Number'},{type:'field_dropdown',name:'OP',options:[[o.s,o.s]]},{type:'input_value',name:'B',check:'Number'}],output:'Number',colour:230})}};Blockly.JavaScript[o.t]=(t=>b=>{const a=Blockly.JavaScript.valueToCode(b,'A',0)||'0',bv=Blockly.JavaScript.valueToCode(b,'B',0)||'0';return t==='math_pow'?['Math.pow('+a+','+bv+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]:['('+a+mMap[t]+bv+')',Blockly.JavaScript.ORDER_ADDITION]})(o.t)})
+      const mFs=[{t:'math_abs',l:'绝对值 %1',c:'Math.abs'},{t:'math_round',l:'四舍五入 %1',c:'Math.round'},{t:'math_floor',l:'向下取整 %1',c:'Math.floor'},{t:'math_ceil',l:'向上取整 %1',c:'Math.ceil'},{t:'math_sqrt',l:'平方根 %1',c:'Math.sqrt'},{t:'math_sin',l:'sin %1',c:'Math.sin'},{t:'math_cos',l:'cos %1',c:'Math.cos'},{t:'math_tan',l:'tan %1',c:'Math.tan'},{t:'math_log',l:'ln %1',c:'Math.log'},{t:'math_log10',l:'lg %1',c:'Math.log10'},{t:'math_log2',l:'log₂ %1',c:'Math.log2'},{t:'math_sign',l:'符号 %1',c:'Math.sign'}]
+      mFs.forEach(f=>{Blockly.Blocks[f.t]={init(){this.jsonInit({message0:f.l,args0:[{type:'input_value',name:'X',check:'Number'}],output:'Number',colour:230})}};Blockly.JavaScript[f.t]=b=>[f.c+'('+(Blockly.JavaScript.valueToCode(b,'X',0)||'0')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]})
+      Blockly.Blocks.random={init(){this.jsonInit({message0:'随机整数 %1 到 %2',args0:[{type:'input_value',name:'MIN',check:'Number'},{type:'input_value',name:'MAX',check:'Number'}],output:'Number',colour:230})}}
+      Blockly.JavaScript.random=b=>['Math.floor(Math.random()*(Number('+(Blockly.JavaScript.valueToCode(b,'MAX',0)||'100')+')-Number('+(Blockly.JavaScript.valueToCode(b,'MIN',0)||'0')+')+1)+Number('+(Blockly.JavaScript.valueToCode(b,'MIN',0)||'0')+'))',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.math_min={init(){this.jsonInit({message0:'较小值 %1 %2',args0:[{type:'input_value',name:'A',check:'Number'},{type:'input_value',name:'B',check:'Number'}],output:'Number',colour:230})}}
+      Blockly.JavaScript.math_min=b=>['Math.min('+(Blockly.JavaScript.valueToCode(b,'A',0)||'0')+','+(Blockly.JavaScript.valueToCode(b,'B',0)||'0')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.math_max={init(){this.jsonInit({message0:'较大值 %1 %2',args0:[{type:'input_value',name:'A',check:'Number'},{type:'input_value',name:'B',check:'Number'}],output:'Number',colour:230})}}
+      Blockly.JavaScript.math_max=b=>['Math.max('+(Blockly.JavaScript.valueToCode(b,'A',0)||'0')+','+(Blockly.JavaScript.valueToCode(b,'B',0)||'0')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.math_clamp={init(){this.jsonInit({message0:'限制 %1 在 %2 ~ %3',args0:[{type:'input_value',name:'X',check:'Number'},{type:'input_value',name:'MIN',check:'Number'},{type:'input_value',name:'MAX',check:'Number'}],output:'Number',colour:230})}}
+      Blockly.JavaScript.math_clamp=b=>['Math.min(Math.max('+(Blockly.JavaScript.valueToCode(b,'X',0)||'0')+','+(Blockly.JavaScript.valueToCode(b,'MIN',0)||'0')+'),'+(Blockly.JavaScript.valueToCode(b,'MAX',0)||'0')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.math_lerp={init(){this.jsonInit({message0:'线性插值 %1 在 %2 ~ %3 比例 %4',args0:[{type:'input_value',name:'V',check:'Number'},{type:'input_value',name:'A',check:'Number'},{type:'input_value',name:'B',check:'Number'},{type:'input_value',name:'T',check:'Number'}],output:'Number',colour:230})}}
+      Blockly.JavaScript.math_lerp=b=>[`(${Blockly.JavaScript.valueToCode(b,'A',0)||'0'})+(${Blockly.JavaScript.valueToCode(b,'B',0)||'0'}-${Blockly.JavaScript.valueToCode(b,'A',0)||'0'})*${Blockly.JavaScript.valueToCode(b,'T',0)||'0'}`,Blockly.JavaScript.ORDER_ADDITION]
+      Blockly.Blocks.math_map={init(){this.jsonInit({message0:'映射 %1 从 %2~%3 到 %4~%5',args0:[{type:'input_value',name:'V',check:'Number'},{type:'input_value',name:'I1',check:'Number'},{type:'input_value',name:'I2',check:'Number'},{type:'input_value',name:'O1',check:'Number'},{type:'input_value',name:'O2',check:'Number'}],output:'Number',colour:230})}}
+      Blockly.JavaScript.math_map=b=>{const v=Blockly.JavaScript.valueToCode(b,'V',0)||'0',i1=Blockly.JavaScript.valueToCode(b,'I1',0)||'0',i2=Blockly.JavaScript.valueToCode(b,'I2',0)||'1',o1=Blockly.JavaScript.valueToCode(b,'O1',0)||'0',o2=Blockly.JavaScript.valueToCode(b,'O2',0)||'1';return[`(${o1})+(${o2}-${o1})*((${v})-${i1})/(${i2}-${i1})`,Blockly.JavaScript.ORDER_ADDITION]}
+      Blockly.Blocks.is_even={init(){this.jsonInit({message0:'%1 是偶数?',args0:[{type:'input_value',name:'N',check:'Number'}],output:'Boolean',colour:230})}}
+      Blockly.JavaScript.is_even=b=>['(Number('+(Blockly.JavaScript.valueToCode(b,'N',0)||'0')+')%2===0)',Blockly.JavaScript.ORDER_RELATIONAL]
+      Blockly.Blocks.is_odd={init(){this.jsonInit({message0:'%1 是奇数?',args0:[{type:'input_value',name:'N',check:'Number'}],output:'Boolean',colour:230})}}
+      Blockly.JavaScript.is_odd=b=>['(Number('+(Blockly.JavaScript.valueToCode(b,'N',0)||'0')+')%2!==0)',Blockly.JavaScript.ORDER_RELATIONAL]
+      Blockly.Blocks.is_positive={init(){this.jsonInit({message0:'%1 是正数?',args0:[{type:'input_value',name:'N',check:'Number'}],output:'Boolean',colour:230})}}
+      Blockly.JavaScript.is_positive=b=>['(Number('+(Blockly.JavaScript.valueToCode(b,'N',0)||'0')+')>0)',Blockly.JavaScript.ORDER_RELATIONAL]
+      // 位运算
+      const bitOps=[{t:'bit_and',s:'AND (&)'},{t:'bit_or',s:'OR (|)'},{t:'bit_xor',s:'XOR (^)'},{t:'bit_lshift',s:'左移 (<<)'},{t:'bit_rshift',s:'右移 (>>)'}];const bitMap={bit_and:'&',bit_or:'|',bit_xor:'^',bit_lshift:'<<',bit_rshift:'>>'}
+      bitOps.forEach(o=>{Blockly.Blocks[o.t]={init(){this.jsonInit({message0:o.s+' %1 %2',args0:[{type:'input_value',name:'A',check:'Number'},{type:'input_value',name:'B',check:'Number'}],output:'Number',colour:230})}};Blockly.JavaScript[o.t]=(t=>b=>{const a=Blockly.JavaScript.valueToCode(b,'A',0)||'0',bv=Blockly.JavaScript.valueToCode(b,'B',0)||'0';return['('+a+bitMap[t]+bv+')',Blockly.JavaScript.ORDER_BITWISE]})(o.t)})
+      // ---- 文本全系 ----
+      Blockly.Blocks.text_join={init(){this.jsonInit({message0:'连接 %1 和 %2',args0:[{type:'input_value',name:'A'},{type:'input_value',name:'B'}],output:'String',colour:160})}}
+      Blockly.JavaScript.text_join=b=>['(String('+(Blockly.JavaScript.valueToCode(b,'A',0)||'""')+')+String('+(Blockly.JavaScript.valueToCode(b,'B',0)||'""')+'))',Blockly.JavaScript.ORDER_ADDITION]
+      Blockly.Blocks.text_length={init(){this.jsonInit({message0:'%1 的长度',args0:[{type:'input_value',name:'STR'}],output:'Number',colour:160})}}
+      Blockly.JavaScript.text_length=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').length',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.text_substring={init(){this.jsonInit({message0:'取 %1 第 %2 到 %3 字',args0:[{type:'input_value',name:'STR'},{type:'input_value',name:'FROM',check:'Number'},{type:'input_value',name:'TO',check:'Number'}],output:'String',colour:160})}}
+      Blockly.JavaScript.text_substring=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').substring('+(Blockly.JavaScript.valueToCode(b,'FROM',0)||'0')+','+(Blockly.JavaScript.valueToCode(b,'TO',0)||'0')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.text_replace={init(){this.jsonInit({message0:'替换 %1 中 "%2" 为 "%3"',args0:[{type:'input_value',name:'STR'},{type:'field_input',name:'OLD',text:'旧'},{type:'field_input',name:'NEW',text:'新'}],output:'String',colour:160})}}
+      Blockly.JavaScript.text_replace=b=>{const s=Blockly.JavaScript.valueToCode(b,'STR',0)||'""',o=b.getFieldValue('OLD'),n=b.getFieldValue('NEW');return['String('+s+').replaceAll("'+o.replace(/"/g,'\\"')+'","'+n.replace(/"/g,'\\"')+'")',Blockly.JavaScript.ORDER_FUNCTION_CALL]}
+      Blockly.Blocks.text_upper={init(){this.jsonInit({message0:'%1 转大写',args0:[{type:'input_value',name:'STR'}],output:'String',colour:160})}}
+      Blockly.JavaScript.text_upper=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').toUpperCase()',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.text_lower={init(){this.jsonInit({message0:'%1 转小写',args0:[{type:'input_value',name:'STR'}],output:'String',colour:160})}}
+      Blockly.JavaScript.text_lower=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').toLowerCase()',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.text_trim={init(){this.jsonInit({message0:'去除 %1 两端空格',args0:[{type:'input_value',name:'STR'}],output:'String',colour:160})}}
+      Blockly.JavaScript.text_trim=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').trim()',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.text_split={init(){this.jsonInit({message0:'用 %2 拆分 %1',args0:[{type:'input_value',name:'STR'},{type:'input_value',name:'SEP'}],output:'Array',colour:160})}}
+      Blockly.JavaScript.text_split=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').split('+(Blockly.JavaScript.valueToCode(b,'SEP',0)||'""')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.text_includes={init(){this.jsonInit({message0:'%1 包含 %2?',args0:[{type:'input_value',name:'STR'},{type:'input_value',name:'SUB'}],output:'Boolean',colour:160})}}
+      Blockly.JavaScript.text_includes=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').includes('+(Blockly.JavaScript.valueToCode(b,'SUB',0)||'""')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.text_index={init(){this.jsonInit({message0:'%1 中 %2 首次位置',args0:[{type:'input_value',name:'STR'},{type:'input_value',name:'SUB'}],output:'Number',colour:160})}}
+      Blockly.JavaScript.text_index=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').indexOf('+(Blockly.JavaScript.valueToCode(b,'SUB',0)||'""')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.text_char_at={init(){this.jsonInit({message0:'%1 第 %2 个字符',args0:[{type:'input_value',name:'STR'},{type:'input_value',name:'IDX',check:'Number'}],output:'String',colour:160})}}
+      Blockly.JavaScript.text_char_at=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').charAt('+(Blockly.JavaScript.valueToCode(b,'IDX',0)||'0')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.text_starts={init(){this.jsonInit({message0:'%1 以 %2 开头?',args0:[{type:'input_value',name:'STR'},{type:'input_value',name:'SUB'}],output:'Boolean',colour:160})}}
+      Blockly.JavaScript.text_starts=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').startsWith('+(Blockly.JavaScript.valueToCode(b,'SUB',0)||'""')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.text_ends={init(){this.jsonInit({message0:'%1 以 %2 结尾?',args0:[{type:'input_value',name:'STR'},{type:'input_value',name:'SUB'}],output:'Boolean',colour:160})}}
+      Blockly.JavaScript.text_ends=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').endsWith('+(Blockly.JavaScript.valueToCode(b,'SUB',0)||'""')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.text_pad_start={init(){this.jsonInit({message0:'%1 前补 %2 到 %3 位',args0:[{type:'input_value',name:'STR'},{type:'field_input',name:'CH',text:'0'},{type:'input_value',name:'LEN',check:'Number'}],output:'String',colour:160})}}
+      Blockly.JavaScript.text_pad_start=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').padStart('+(Blockly.JavaScript.valueToCode(b,'LEN',0)||'0')+',"'+b.getFieldValue('CH').replace(/"/g,'\\"')+'")',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.text_pad_end={init(){this.jsonInit({message0:'%1 后补 %2 到 %3 位',args0:[{type:'input_value',name:'STR'},{type:'field_input',name:'CH',text:'0'},{type:'input_value',name:'LEN',check:'Number'}],output:'String',colour:160})}}
+      Blockly.JavaScript.text_pad_end=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').padEnd('+(Blockly.JavaScript.valueToCode(b,'LEN',0)||'0')+',"'+b.getFieldValue('CH').replace(/"/g,'\\"')+'")',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.text_repeat={init(){this.jsonInit({message0:'重复 %1 %2 次',args0:[{type:'input_value',name:'STR'},{type:'input_value',name:'N',check:'Number'}],output:'String',colour:160})}}
+      Blockly.JavaScript.text_repeat=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').repeat('+(Blockly.JavaScript.valueToCode(b,'N',0)||'0')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.text_reverse={init(){this.jsonInit({message0:'反转 %1',args0:[{type:'input_value',name:'STR'}],output:'String',colour:160})}}
+      Blockly.JavaScript.text_reverse=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').split("").reverse().join("")',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.template={init(){this.jsonInit({message0:'模板 %1',args0:[{type:'field_input',name:'T',text:'{{name}}今年{{age}}岁'}],output:'String',colour:160})}}
+      Blockly.JavaScript.template=b=>{const t=b.getFieldValue('T').replace(/\{\{/g,'${__vars["').replace(/\}\}/g,'"]}');return['`'+t+'`',Blockly.JavaScript.ORDER_ATOMIC]}
+      Blockly.Blocks.char_code={init(){this.jsonInit({message0:'%1 的字符编码',args0:[{type:'input_value',name:'STR'}],output:'Number',colour:160})}}
+      Blockly.JavaScript.char_code=b=>['String('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+').charCodeAt(0)',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.from_char_code={init(){this.jsonInit({message0:'编码 %1 转字符',args0:[{type:'input_value',name:'CODE',check:'Number'}],output:'String',colour:160})}}
+      Blockly.JavaScript.from_char_code=b=>['String.fromCharCode('+(Blockly.JavaScript.valueToCode(b,'CODE',0)||'65')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      // ---- 类型 ----
+      Blockly.Blocks.to_number={init(){this.jsonInit({message0:'转数字 %1',args0:[{type:'input_value',name:'V'}],output:'Number',colour:230})}}
+      Blockly.JavaScript.to_number=b=>['Number('+(Blockly.JavaScript.valueToCode(b,'V',0)||'""')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.to_string={init(){this.jsonInit({message0:'转文本 %1',args0:[{type:'input_value',name:'V'}],output:'String',colour:160})}}
+      Blockly.JavaScript.to_string=b=>['String('+(Blockly.JavaScript.valueToCode(b,'V',0)||'0')+')',Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.type_of={init(){this.jsonInit({message0:'%1 的数据类型',args0:[{type:'input_value',name:'V'}],output:'String',colour:230})}}
+      Blockly.JavaScript.type_of=b=>['typeof '+(Blockly.JavaScript.valueToCode(b,'V',0)||'undefined'),Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.is_number={init(){this.jsonInit({message0:'%1 是数字?',args0:[{type:'input_value',name:'V'}],output:'Boolean',colour:230})}}
+      Blockly.JavaScript.is_number=b=>['(typeof '+(Blockly.JavaScript.valueToCode(b,'V',0)||'undefined')+'==="number"&&!isNaN('+(Blockly.JavaScript.valueToCode(b,'V',0)||'undefined')+'))',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.is_string={init(){this.jsonInit({message0:'%1 是文本?',args0:[{type:'input_value',name:'V'}],output:'Boolean',colour:230})}}
+      Blockly.JavaScript.is_string=b=>['typeof '+(Blockly.JavaScript.valueToCode(b,'V',0)||'undefined')+'==="string"',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.is_array={init(){this.jsonInit({message0:'%1 是列表?',args0:[{type:'input_value',name:'V'}],output:'Boolean',colour:230})}}
+      Blockly.JavaScript.is_array=b=>['Array.isArray('+(Blockly.JavaScript.valueToCode(b,'V',0)||'undefined')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.is_null={init(){this.jsonInit({message0:'%1 是空?',args0:[{type:'input_value',name:'V'}],output:'Boolean',colour:230})}}
+      Blockly.JavaScript.is_null=b=>['('+(Blockly.JavaScript.valueToCode(b,'V',0)||'undefined')+'===null||'+(Blockly.JavaScript.valueToCode(b,'V',0)||'undefined')+'===undefined)',Blockly.JavaScript.ORDER_RELATIONAL]
+      // ---- 逻辑 ----
+      const cOps=[{t:'cmp_eq',s:'等于 (=)'},{t:'cmp_neq',s:'不等于 (≠)'},{t:'cmp_gt',s:'大于 (>)'},{t:'cmp_lt',s:'小于 (<)'},{t:'cmp_gte',s:'大于等于 (≥)'},{t:'cmp_lte',s:'小于等于 (≤)'}];const cMap={cmp_eq:'===',cmp_neq:'!==',cmp_gt:'>',cmp_lt:'<',cmp_gte:'>=',cmp_lte:'<='}
+      cOps.forEach(o=>{Blockly.Blocks[o.t]={init(){this.jsonInit({message0:o.s+' %1 %2',args0:[{type:'input_value',name:'A'},{type:'input_value',name:'B'}],output:'Boolean',colour:210})}};Blockly.JavaScript[o.t]=(t=>b=>['('+(Blockly.JavaScript.valueToCode(b,'A',0)||'0')+cMap[t]+(Blockly.JavaScript.valueToCode(b,'B',0)||'0')+')',Blockly.JavaScript.ORDER_RELATIONAL])(o.t)})
+      Blockly.Blocks.logic_and={init(){this.jsonInit({message0:'且 %1 与 %2',args0:[{type:'input_value',name:'A',check:'Boolean'},{type:'input_value',name:'B',check:'Boolean'}],output:'Boolean',colour:210})}}
+      Blockly.JavaScript.logic_and=b=>['('+(Blockly.JavaScript.valueToCode(b,'A',0)||'false')+'&&'+(Blockly.JavaScript.valueToCode(b,'B',0)||'false')+')',Blockly.JavaScript.ORDER_LOGICAL_AND]
+      Blockly.Blocks.logic_or={init(){this.jsonInit({message0:'或 %1 或 %2',args0:[{type:'input_value',name:'A',check:'Boolean'},{type:'input_value',name:'B',check:'Boolean'}],output:'Boolean',colour:210})}}
+      Blockly.JavaScript.logic_or=b=>['('+(Blockly.JavaScript.valueToCode(b,'A',0)||'false')+'||'+(Blockly.JavaScript.valueToCode(b,'B',0)||'false')+')',Blockly.JavaScript.ORDER_LOGICAL_OR]
+      Blockly.Blocks.logic_not={init(){this.jsonInit({message0:'非 %1',args0:[{type:'input_value',name:'A',check:'Boolean'}],output:'Boolean',colour:210})}}
+      Blockly.JavaScript.logic_not=b=>['(!('+(Blockly.JavaScript.valueToCode(b,'A',0)||'false')+'))',Blockly.JavaScript.ORDER_LOGICAL_NOT]
+      // ---- 控制流 ----
+      Blockly.Blocks.wait={init(){this.jsonInit({message0:'等待 %1 秒',args0:[{type:'input_value',name:'S',check:'Number'}],previousStatement:null,nextStatement:null,colour:120})}}
+      Blockly.JavaScript.wait=b=>'await __sleep(Number('+(Blockly.JavaScript.valueToCode(b,'S',0)||'1')+')*1000);\n'
+      Blockly.Blocks.repeat={init(){this.jsonInit({message0:'重复 %1 次',args0:[{type:'input_value',name:'TIMES',check:'Number'}],message1:'执行 %1',args1:[{type:'input_statement',name:'BODY'}],previousStatement:null,nextStatement:null,colour:120})}}
+      Blockly.JavaScript.repeat=b=>{const t=Blockly.JavaScript.valueToCode(b,'TIMES',0)||'1';return'for(let __i=0;__i<Number('+t+');__i++){\n'+(Blockly.JavaScript.statementToCode(b,'BODY')||'')+'}\n'}
+      Blockly.Blocks.for_each={init(){this.jsonInit({message0:'遍历 %1 每项为变量 %2',args0:[{type:'input_value',name:'LIST'},{type:'field_input',name:'VAR',text:'项'}],message1:'执行 %1',args1:[{type:'input_statement',name:'BODY'}],previousStatement:null,nextStatement:null,colour:120})}}
+      Blockly.JavaScript.for_each=b=>{const ls=Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]';const vn=b.getFieldValue('VAR').replace(/[^a-zA-Z0-9_\u4e00-\u9fa5]/g,'_')||'item';return'for(let __i=0;__i<'+ls+'.length;__i++){__vars["'+vn+'"]='+ls+'[__i];\n'+(Blockly.JavaScript.statementToCode(b,'BODY')||'')+'}\n'}
+      Blockly.Blocks.ifelse={init(){this.jsonInit({message0:'如果 %1',args0:[{type:'input_value',name:'COND',check:'Boolean'}],message1:'则 %1',args1:[{type:'input_statement',name:'THEN'}],message2:'否则 %1',args2:[{type:'input_statement',name:'ELSE'}],previousStatement:null,nextStatement:null,colour:210})}}
+      Blockly.JavaScript.ifelse=b=>{const d=Blockly.JavaScript.valueToCode(b,'COND',0)||'false';return'if('+d+'){\n'+(Blockly.JavaScript.statementToCode(b,'THEN')||'')+'}'+((Blockly.JavaScript.statementToCode(b,'ELSE')||'').trim()?'else{\n'+(Blockly.JavaScript.statementToCode(b,'ELSE')||'')+'}\n':'\n')}
+      Blockly.Blocks.while_loop={init(){this.jsonInit({message0:'当 %1 成立时循环',args0:[{type:'input_value',name:'COND',check:'Boolean'}],message1:'执行 %1',args1:[{type:'input_statement',name:'BODY'}],previousStatement:null,nextStatement:null,colour:120})}}
+      Blockly.JavaScript.while_loop=b=>'while('+(Blockly.JavaScript.valueToCode(b,'COND',0)||'false')+'){\n'+(Blockly.JavaScript.statementToCode(b,'BODY')||'')+'}\n'
+      Blockly.Blocks.repeat_until={init(){this.jsonInit({message0:'直到 %1 满足',args0:[{type:'input_value',name:'COND',check:'Boolean'}],message1:'执行 %1',args1:[{type:'input_statement',name:'BODY'}],previousStatement:null,nextStatement:null,colour:120})}}
+      Blockly.JavaScript.repeat_until=b=>'while(!('+(Blockly.JavaScript.valueToCode(b,'COND',0)||'false')+')){\n'+(Blockly.JavaScript.statementToCode(b,'BODY')||'')+'}\n'
+      Blockly.Blocks.break_block={init(){this.jsonInit({message0:'跳出循环',previousStatement:null,nextStatement:null,colour:120})}}
+      Blockly.JavaScript.break_block=()=>'break;\n'
+      Blockly.Blocks.continue_block={init(){this.jsonInit({message0:'继续下一轮',previousStatement:null,nextStatement:null,colour:120})}}
+      Blockly.JavaScript.continue_block=()=>'continue;\n'
+      Blockly.Blocks.try_catch={init(){this.jsonInit({message0:'尝试执行',message1:'尝试 %1',args1:[{type:'input_statement',name:'TRY'}],message2:'捕获错误 %1',args2:[{type:'input_statement',name:'CATCH'}],previousStatement:null,nextStatement:null,colour:120})}}
+      Blockly.JavaScript.try_catch=b=>'try{\n'+(Blockly.JavaScript.statementToCode(b,'TRY')||'')+'}catch(__e){__print("错误:"+__e.message);\n'+(Blockly.JavaScript.statementToCode(b,'CATCH')||'')+'}\n'
+      Blockly.Blocks.throw_error={init(){this.jsonInit({message0:'抛出错误 %1',args0:[{type:'input_value',name:'MSG'}],previousStatement:null,nextStatement:null,colour:120})}}
+      Blockly.JavaScript.throw_error=b=>'throw new Error('+(Blockly.JavaScript.valueToCode(b,'MSG',0)||'""')+');\n'
+      Blockly.Blocks.switch_case={init(){this.jsonInit({message0:'判断 %1',args0:[{type:'input_value',name:'V'}],message1:'值 %1 则 %2',args1:[{type:'input_value',name:'CASE'},{type:'input_statement',name:'THEN'}],message2:'否则 %1',args2:[{type:'input_statement',name:'DEFAULT'}],previousStatement:null,nextStatement:null,colour:210})}}
+      Blockly.JavaScript.switch_case=b=>{const v=Blockly.JavaScript.valueToCode(b,'V',0)||'null';return'switch('+v+'){\ncase '+(Blockly.JavaScript.valueToCode(b,'CASE',0)||'null')+':'+(Blockly.JavaScript.statementToCode(b,'THEN')||'')+'break;\ndefault:'+(Blockly.JavaScript.statementToCode(b,'DEFAULT')||'')+'}\n'}
+      // ---- 函数 ----
+      Blockly.Blocks.func_def={init(){this.jsonInit({message0:'定义函数 %1(%2)',args0:[{type:'field_input',name:'NAME',text:'myFunc'},{type:'input_value',name:'PARAMS'}],message1:'主体 %1 返回 %2',args1:[{type:'input_statement',name:'BODY'},{type:'input_value',name:'RETURN'}],colour:290,previousStatement:null,nextStatement:null})}}
+      Blockly.JavaScript.func_def=b=>{const n=b.getFieldValue('NAME').replace(/[^a-zA-Z0-9_\$]/g,'_')||'myFunc';const p=Blockly.JavaScript.valueToCode(b,'PARAMS',0)||'[]';return'window.__zfunc_'+n+'=async('+p+'.join?'+p+'.join(","):[])=>{\n'+(Blockly.JavaScript.statementToCode(b,'BODY')||'')+(Blockly.JavaScript.valueToCode(b,'RETURN',0)?'return '+Blockly.JavaScript.valueToCode(b,'RETURN',0)+';\n':'')+'}\n'}
+      Blockly.Blocks.func_params={init(){this.jsonInit({message0:'参数 %1',args0:[{type:'field_input',name:'P',text:'a,b'}],output:'Array',colour:290})}}
+      Blockly.JavaScript.func_params=b=>['"'+b.getFieldValue('P').replace(/,/g,'","').replace(/[^a-zA-Z0-9_\$,\u4e00-\u9fa5]/g,'')+'".split(",").map(s=>s.trim()).filter(Boolean)',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.func_call={init(){this.jsonInit({message0:'调用函数 %1(%2)',args0:[{type:'field_input',name:'NAME',text:'myFunc'},{type:'input_value',name:'ARGS'}],previousStatement:null,nextStatement:null,colour:290})}}
+      Blockly.JavaScript.func_call=b=>'await __zfunc_'+b.getFieldValue('NAME').replace(/[^a-zA-Z0-9_\$]/g,'_')||'myFunc'+'(...'+(Blockly.JavaScript.valueToCode(b,'ARGS',0)||'[]')+');\n'
+      Blockly.Blocks.func_call_val={init(){this.jsonInit({message0:'调用 %1(%2)',args0:[{type:'field_input',name:'NAME',text:'myFunc'},{type:'input_value',name:'ARGS'}],output:null,colour:290})}}
+      Blockly.JavaScript.func_call_val=b=>['__zfunc_'+b.getFieldValue('NAME').replace(/[^a-zA-Z0-9_\$]/g,'_')||'myFunc'+'(...'+(Blockly.JavaScript.valueToCode(b,'ARGS',0)||'[]')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.func_args={init(){this.jsonInit({message0:'参数值 %1',args0:[{type:'input_value',name:'A'}],message1:'额外 %1',args1:[{type:'input_value',name:'B'}],output:'Array',colour:290})}}
+      Blockly.JavaScript.func_args=b=>{const a=Blockly.JavaScript.valueToCode(b,'A',0)||'null';return Blockly.JavaScript.valueToCode(b,'B',0)?['['+a+','+Blockly.JavaScript.valueToCode(b,'B',0)+']',Blockly.JavaScript.ORDER_ATOMIC]:['['+a+']',Blockly.JavaScript.ORDER_ATOMIC]}
+      // ---- 变量 ----
+      Blockly.Blocks.var_set={init(){this.jsonInit({message0:'变量 %1 = %2',args0:[{type:'field_input',name:'VAR',text:'x'},{type:'input_value',name:'VALUE'}],previousStatement:null,nextStatement:null,colour:330})}}
+      Blockly.JavaScript.var_set=b=>{const vn=b.getFieldValue('VAR').replace(/[^a-zA-Z0-9_\u4e00-\u9fa5]/g,'_')||'x';return'__vars["'+vn+'"]='+(Blockly.JavaScript.valueToCode(b,'VALUE',0)||'0')+';\n'}
+      Blockly.Blocks.var_get={init(){this.jsonInit({message0:'变量 %1',args0:[{type:'field_input',name:'VAR',text:'x'}],output:null,colour:330})}}
+      Blockly.JavaScript.var_get=b=>{const vn=b.getFieldValue('VAR').replace(/[^a-zA-Z0-9_\u4e00-\u9fa5]/g,'_')||'x';return['__vars["'+vn+'"]',Blockly.JavaScript.ORDER_ATOMIC]}
+      Blockly.Blocks.var_change={init(){this.jsonInit({message0:'变量 %1 += %2',args0:[{type:'field_input',name:'VAR',text:'x'},{type:'input_value',name:'DELTA',check:'Number'}],previousStatement:null,nextStatement:null,colour:330})}}
+      Blockly.JavaScript.var_change=b=>{const vn=b.getFieldValue('VAR').replace(/[^a-zA-Z0-9_\u4e00-\u9fa5]/g,'_')||'x';return'__vars["'+vn+'"]=(__vars["'+vn+'"]||0)+Number('+(Blockly.JavaScript.valueToCode(b,'DELTA',0)||'0')+');\n'}
+      // ---- 列表 ----
+      Blockly.Blocks.list_new={init(){this.jsonInit({message0:'新建列表 [ ]',output:'Array',colour:260})}}
+      Blockly.JavaScript.list_new=()=>['[]',Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.list_push={init(){this.jsonInit({message0:'%1 添加尾部 %2',args0:[{type:'input_value',name:'LIST',check:'Array'},{type:'input_value',name:'ITEM'}],previousStatement:null,nextStatement:null,colour:260})}}
+      Blockly.JavaScript.list_push=b=>'('+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+').push('+(Blockly.JavaScript.valueToCode(b,'ITEM',0)||'null')+');\n'
+      Blockly.Blocks.list_get={init(){this.jsonInit({message0:'%1[%2]',args0:[{type:'input_value',name:'LIST',check:'Array'},{type:'input_value',name:'IDX',check:'Number'}],output:null,colour:260})}}
+      Blockly.JavaScript.list_get=b=>['('+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+')['+(Blockly.JavaScript.valueToCode(b,'IDX',0)||'0')+']',Blockly.JavaScript.ORDER_MEMBER]
+      Blockly.Blocks.list_len={init(){this.jsonInit({message0:'%1 长度',args0:[{type:'input_value',name:'LIST',check:'Array'}],output:'Number',colour:260})}}
+      Blockly.JavaScript.list_len=b=>['('+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+').length',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.list_remove={init(){this.jsonInit({message0:'%1 移除索引 %2',args0:[{type:'input_value',name:'LIST',check:'Array'},{type:'input_value',name:'IDX',check:'Number'}],previousStatement:null,nextStatement:null,colour:260})}}
+      Blockly.JavaScript.list_remove=b=>'('+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+').splice('+(Blockly.JavaScript.valueToCode(b,'IDX',0)||'0')+',1);\n'
+      Blockly.Blocks.list_includes={init(){this.jsonInit({message0:'%1 含 %2?',args0:[{type:'input_value',name:'LIST',check:'Array'},{type:'input_value',name:'ITEM'}],output:'Boolean',colour:260})}}
+      Blockly.JavaScript.list_includes=b=>['('+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+').includes('+(Blockly.JavaScript.valueToCode(b,'ITEM',0)||'null')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.list_join={init(){this.jsonInit({message0:'%1 连接(分隔 %2)',args0:[{type:'input_value',name:'LIST',check:'Array'},{type:'input_value',name:'SEP'}],output:'String',colour:260})}}
+      Blockly.JavaScript.list_join=b=>['('+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+').join('+(Blockly.JavaScript.valueToCode(b,'SEP',0)||'","')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.list_range={init(){this.jsonInit({message0:'创建范围 %1 到 %2',args0:[{type:'input_value',name:'A',check:'Number'},{type:'input_value',name:'B',check:'Number'}],output:'Array',colour:260})}}
+      Blockly.JavaScript.list_range=b=>{const a=Blockly.JavaScript.valueToCode(b,'A',0)||'0',bv=Blockly.JavaScript.valueToCode(b,'B',0)||'0';return['Array.from({length:Number('+bv+')-Number('+a+')+1},(_,i)=>Number('+a+')+i)',Blockly.JavaScript.ORDER_FUNCTION_CALL]}
+      Blockly.Blocks.list_sort={init(){this.jsonInit({message0:'排序 %1 %2',args0:[{type:'input_value',name:'LIST',check:'Array'},{type:'field_dropdown',name:'DIR',options:[['升序','asc'],['降序','desc']]}],output:'Array',colour:260})}}
+      Blockly.JavaScript.list_sort=b=>{const d=b.getFieldValue('DIR')==='asc'?'':'().reverse()';return['[...('+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+')].sort((a,b)=>a-b)'+d,Blockly.JavaScript.ORDER_FUNCTION_CALL]}
+      Blockly.Blocks.list_reverse={init(){this.jsonInit({message0:'反转 %1',args0:[{type:'input_value',name:'LIST',check:'Array'}],output:'Array',colour:260})}}
+      Blockly.JavaScript.list_reverse=b=>['[...('+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+')].reverse()',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.list_slice={init(){this.jsonInit({message0:'截取 %1 从 %2 到 %3',args0:[{type:'input_value',name:'LIST',check:'Array'},{type:'input_value',name:'S',check:'Number'},{type:'input_value',name:'E',check:'Number'}],output:'Array',colour:260})}}
+      Blockly.JavaScript.list_slice=b=>['('+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+').slice('+(Blockly.JavaScript.valueToCode(b,'S',0)||'0')+','+(Blockly.JavaScript.valueToCode(b,'E',0)||'0')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.list_insert={init(){this.jsonInit({message0:'%1 插入 %2 到 %3',args0:[{type:'input_value',name:'LIST',check:'Array'},{type:'input_value',name:'ITEM'},{type:'input_value',name:'IDX',check:'Number'}],previousStatement:null,nextStatement:null,colour:260})}}
+      Blockly.JavaScript.list_insert=b=>'('+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+').splice('+(Blockly.JavaScript.valueToCode(b,'IDX',0)||'0')+',0,'+(Blockly.JavaScript.valueToCode(b,'ITEM',0)||'null')+');\n'
+      Blockly.Blocks.list_set={init(){this.jsonInit({message0:'%1[%2] = %3',args0:[{type:'input_value',name:'LIST',check:'Array'},{type:'input_value',name:'IDX',check:'Number'},{type:'input_value',name:'V'}],previousStatement:null,nextStatement:null,colour:260})}}
+      Blockly.JavaScript.list_set=b=>'('+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+')['+(Blockly.JavaScript.valueToCode(b,'IDX',0)||'0')+']='+(Blockly.JavaScript.valueToCode(b,'V',0)||'null')+';\n'
+      Blockly.Blocks.list_clear={init(){this.jsonInit({message0:'清空 %1',args0:[{type:'input_value',name:'LIST',check:'Array'}],previousStatement:null,nextStatement:null,colour:260})}}
+      Blockly.JavaScript.list_clear=b=>'('+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+').length=0;\n'
+      Blockly.Blocks.list_sum={init(){this.jsonInit({message0:'%1 求和',args0:[{type:'input_value',name:'LIST',check:'Array'}],output:'Number',colour:260})}}
+      Blockly.JavaScript.list_sum=b=>['('+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+').reduce((s,i)=>s+Number(i),0)',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.list_min={init(){this.jsonInit({message0:'%1 最小值',args0:[{type:'input_value',name:'LIST',check:'Array'}],output:'Number',colour:260})}}
+      Blockly.JavaScript.list_min=b=>['Math.min(...'+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.list_max={init(){this.jsonInit({message0:'%1 最大值',args0:[{type:'input_value',name:'LIST',check:'Array'}],output:'Number',colour:260})}}
+      Blockly.JavaScript.list_max=b=>['Math.max(...'+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.list_find={init(){this.jsonInit({message0:'%1 找第一个 %2',args0:[{type:'input_value',name:'LIST',check:'Array'},{type:'input_value',name:'ITEM'}],output:'Number',colour:260})}}
+      Blockly.JavaScript.list_find=b=>['('+(Blockly.JavaScript.valueToCode(b,'LIST',0)||'[]')+').indexOf('+(Blockly.JavaScript.valueToCode(b,'ITEM',0)||'null')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      // ---- 字典 ----
+      Blockly.Blocks.dict_new={init(){this.jsonInit({message0:'新建字典 {}',output:'Object',colour:190})}}
+      Blockly.JavaScript.dict_new=()=>['({})',Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.dict_set={init(){this.jsonInit({message0:'%1[%2] = %3',args0:[{type:'input_value',name:'DICT',check:'Object'},{type:'input_value',name:'KEY'},{type:'input_value',name:'VAL'}],previousStatement:null,nextStatement:null,colour:190})}}
+      Blockly.JavaScript.dict_set=b=>{const d=Blockly.JavaScript.valueToCode(b,'DICT',0)||'({})';return d+'['+(Blockly.JavaScript.valueToCode(b,'KEY',0)||'""')+']='+(Blockly.JavaScript.valueToCode(b,'VAL',0)||'null')+';\n'}
+      Blockly.Blocks.dict_get={init(){this.jsonInit({message0:'%1[%2]',args0:[{type:'input_value',name:'DICT',check:'Object'},{type:'input_value',name:'KEY'}],output:null,colour:190})}}
+      Blockly.JavaScript.dict_get=b=>['('+(Blockly.JavaScript.valueToCode(b,'DICT',0)||'({})')+')['+(Blockly.JavaScript.valueToCode(b,'KEY',0)||'""')+']',Blockly.JavaScript.ORDER_MEMBER]
+      Blockly.Blocks.dict_has={init(){this.jsonInit({message0:'%1 含键 %2?',args0:[{type:'input_value',name:'DICT',check:'Object'},{type:'input_value',name:'KEY'}],output:'Boolean',colour:190})}}
+      Blockly.JavaScript.dict_has=b=>['('+(Blockly.JavaScript.valueToCode(b,'DICT',0)||'({})')+').hasOwnProperty('+(Blockly.JavaScript.valueToCode(b,'KEY',0)||'""')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.dict_keys={init(){this.jsonInit({message0:'%1 键列表',args0:[{type:'input_value',name:'DICT',check:'Object'}],output:'Array',colour:190})}}
+      Blockly.JavaScript.dict_keys=b=>['Object.keys('+(Blockly.JavaScript.valueToCode(b,'DICT',0)||'({})')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.dict_vals={init(){this.jsonInit({message0:'%1 值列表',args0:[{type:'input_value',name:'DICT',check:'Object'}],output:'Array',colour:190})}}
+      Blockly.JavaScript.dict_vals=b=>['Object.values('+(Blockly.JavaScript.valueToCode(b,'DICT',0)||'({})')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.dict_del={init(){this.jsonInit({message0:'删除 %1[%2]',args0:[{type:'input_value',name:'DICT',check:'Object'},{type:'input_value',name:'KEY'}],previousStatement:null,nextStatement:null,colour:190})}}
+      Blockly.JavaScript.dict_del=b=>'delete '+(Blockly.JavaScript.valueToCode(b,'DICT',0)||'({})')+'['+(Blockly.JavaScript.valueToCode(b,'KEY',0)||'""')+'];\n'
+      Blockly.Blocks.dict_size={init(){this.jsonInit({message0:'%1 大小',args0:[{type:'input_value',name:'DICT',check:'Object'}],output:'Number',colour:190})}}
+      Blockly.JavaScript.dict_size=b=>['Object.keys('+(Blockly.JavaScript.valueToCode(b,'DICT',0)||'({})')+').length',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.dict_entries={init(){this.jsonInit({message0:'%1 键值对列表',args0:[{type:'input_value',name:'DICT',check:'Object'}],output:'Array',colour:190})}}
+      Blockly.JavaScript.dict_entries=b=>['Object.entries('+(Blockly.JavaScript.valueToCode(b,'DICT',0)||'({})')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      // ---- JSON ----
+      Blockly.Blocks.json_parse={init(){this.jsonInit({message0:'解析JSON %1',args0:[{type:'input_value',name:'STR',check:'String'}],output:null,colour:200})}}
+      Blockly.JavaScript.json_parse=b=>['JSON.parse('+(Blockly.JavaScript.valueToCode(b,'STR',0)||'""')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.json_stringify={init(){this.jsonInit({message0:'生成JSON %1',args0:[{type:'input_value',name:'V'}],output:'String',colour:200})}}
+      Blockly.JavaScript.json_stringify=b=>['JSON.stringify('+(Blockly.JavaScript.valueToCode(b,'V',0)||'null')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      // ---- 日期 ----
+      Blockly.Blocks.time_now={init(){this.jsonInit({message0:'时间戳(毫秒)',output:'Number',colour:180})}}
+      Blockly.JavaScript.time_now=()=>['Date.now()',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.date_today={init(){this.jsonInit({message0:'今天日期',output:'String',colour:180})}}
+      Blockly.JavaScript.date_today=()=>['new Date().toLocaleDateString("zh-CN")',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.time_str={init(){this.jsonInit({message0:'现在时间',output:'String',colour:180})}}
+      Blockly.JavaScript.time_str=()=>['new Date().toLocaleTimeString("zh-CN")',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.date_format={init(){this.jsonInit({message0:'格式化时间戳 %1 为 %2',args0:[{type:'input_value',name:'TS',check:'Number'},{type:'field_dropdown',name:'FMT',options:[['年月日','ymd'],['年月日 时分秒','full'],['时间戳','ts']]}],output:'String',colour:180})}}
+      Blockly.JavaScript.date_format=b=>{const ts=Blockly.JavaScript.valueToCode(b,'TS',0)||'Date.now()';const f=b.getFieldValue('FMT');if(f==='ts')return[ts,Blockly.JavaScript.ORDER_ATOMIC];const d='new Date('+ts+')';return f==='ymd'?['('+d+').toLocaleDateString("zh-CN")',Blockly.JavaScript.ORDER_FUNCTION_CALL]:['('+d+').toLocaleString("zh-CN")',Blockly.JavaScript.ORDER_FUNCTION_CALL]}
+      Blockly.Blocks.date_year={init(){this.jsonInit({message0:'%1 年份',args0:[{type:'input_value',name:'TS',check:'Number'}],output:'Number',colour:180})}}
+      Blockly.JavaScript.date_year=b=>['new Date('+(Blockly.JavaScript.valueToCode(b,'TS',0)||'Date.now()')+').getFullYear()',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.date_month={init(){this.jsonInit({message0:'%1 月份',args0:[{type:'input_value',name:'TS',check:'Number'}],output:'Number',colour:180})}}
+      Blockly.JavaScript.date_month=b=>['new Date('+(Blockly.JavaScript.valueToCode(b,'TS',0)||'Date.now()')+').getMonth()+1',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.date_day={init(){this.jsonInit({message0:'%1 日期',args0:[{type:'input_value',name:'TS',check:'Number'}],output:'Number',colour:180})}}
+      Blockly.JavaScript.date_day=b=>['new Date('+(Blockly.JavaScript.valueToCode(b,'TS',0)||'Date.now()')+').getDate()',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      // ---- 颜色 ----
+      Blockly.Blocks.color_rgb={init(){this.jsonInit({message0:'颜色 R%1 G%2 B%3',args0:[{type:'input_value',name:'R',check:'Number'},{type:'input_value',name:'G',check:'Number'},{type:'input_value',name:'B',check:'Number'}],output:'String',colour:50})}}
+      Blockly.JavaScript.color_rgb=b=>['`rgb('+(Blockly.JavaScript.valueToCode(b,'R',0)||'0')+','+(Blockly.JavaScript.valueToCode(b,'G',0)||'0')+','+(Blockly.JavaScript.valueToCode(b,'B',0)||'0')+')`',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.color_random={init(){this.jsonInit({message0:'随机色',output:'String',colour:50})}}
+      Blockly.JavaScript.color_random=()=>['`rgb(${Math.floor(Math.random()*256)},${Math.floor(Math.random()*256)},${Math.floor(Math.random()*256)})`',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.color_hex={init(){this.jsonInit({message0:'十六进制 %1',args0:[{type:'field_input',name:'HEX',text:'#ff0000'}],output:'String',colour:50})}}
+      Blockly.JavaScript.color_hex=b=>['"'+b.getFieldValue('HEX')+'"',Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.color_r={init(){this.jsonInit({message0:'%1 的红色值',args0:[{type:'input_value',name:'C',check:'String'}],output:'Number',colour:50})}}
+      Blockly.JavaScript.color_r=b=>['Number('+(Blockly.JavaScript.valueToCode(b,'C',0)||'"rgb(0,0,0)"')+'.match(/\\d+/g)[0])',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      // ---- 存储 ----
+      Blockly.Blocks.store_set={init(){this.jsonInit({message0:'存储 "%1" = %2',args0:[{type:'field_input',name:'KEY',text:'key'},{type:'input_value',name:'VAL'}],previousStatement:null,nextStatement:null,colour:40})}}
+      Blockly.JavaScript.store_set=b=>'localStorage.setItem("'+b.getFieldValue('KEY')+'",JSON.stringify('+(Blockly.JavaScript.valueToCode(b,'VAL',0)||'null')+'));\n'
+      Blockly.Blocks.store_get={init(){this.jsonInit({message0:'读取 "%1"',args0:[{type:'field_input',name:'KEY',text:'key'}],output:null,colour:40})}}
+      Blockly.JavaScript.store_get=b=>['JSON.parse(localStorage.getItem("'+b.getFieldValue('KEY')+'")||"null")',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.store_del={init(){this.jsonInit({message0:'删除 "%1"',args0:[{type:'field_input',name:'KEY',text:'key'}],previousStatement:null,nextStatement:null,colour:40})}}
+      Blockly.JavaScript.store_del=b=>'localStorage.removeItem("'+b.getFieldValue('KEY')+'");\n'
+      Blockly.Blocks.store_clear={init(){this.jsonInit({message0:'清空所有存储',previousStatement:null,nextStatement:null,colour:40})}}
+      Blockly.JavaScript.store_clear=()=>'localStorage.clear();\n'
+      // ---- 画布 ----
+      Blockly.Blocks.canvas_new={init(){this.jsonInit({message0:'创建画布 %1×%2',args0:[{type:'field_number',name:'W',value:400},{type:'field_number',name:'H',value:300}],previousStatement:null,nextStatement:null,colour:80})}}
+      Blockly.JavaScript.canvas_new=b=>'__canvas=document.createElement("canvas");__canvas.width='+b.getFieldValue('W')+';__canvas.height='+b.getFieldValue('H')+';__canvas.style.cssText="display:block;margin:8px 0;border:1px solid #333;border-radius:8px;max-width:100%;background:#fff";__ctx=__canvas.getContext("2d");document.body.appendChild(__canvas);__print("[画布已创建]");\n'
+      Blockly.Blocks.canvas_color={init(){this.jsonInit({message0:'画笔色 %1',args0:[{type:'input_value',name:'C',check:'String'}],previousStatement:null,nextStatement:null,colour:80})}}
+      Blockly.JavaScript.canvas_color=b=>{const c=Blockly.JavaScript.valueToCode(b,'C',0)||'"#000"';return'if(__ctx){__ctx.fillStyle='+c+';__ctx.strokeStyle='+c+'}\n'}
+      Blockly.Blocks.canvas_width={init(){this.jsonInit({message0:'画笔粗 %1',args0:[{type:'input_value',name:'W',check:'Number'}],previousStatement:null,nextStatement:null,colour:80})}}
+      Blockly.JavaScript.canvas_width=b=>'if(__ctx){__ctx.lineWidth='+(Blockly.JavaScript.valueToCode(b,'W',0)||'1')+'}\n'
+      Blockly.Blocks.canvas_rect={init(){this.jsonInit({message0:'矩形 x%1 y%2 w%3 h%4',args0:[{type:'input_value',name:'X',check:'Number'},{type:'input_value',name:'Y',check:'Number'},{type:'input_value',name:'W',check:'Number'},{type:'input_value',name:'H',check:'Number'}],previousStatement:null,nextStatement:null,colour:80})}}
+      Blockly.JavaScript.canvas_rect=b=>'if(__ctx){__ctx.fillRect('+(Blockly.JavaScript.valueToCode(b,'X',0)||'0')+','+(Blockly.JavaScript.valueToCode(b,'Y',0)||'0')+','+(Blockly.JavaScript.valueToCode(b,'W',0)||'50')+','+(Blockly.JavaScript.valueToCode(b,'H',0)||'50')+')}\n'
+      Blockly.Blocks.canvas_circle={init(){this.jsonInit({message0:'圆形 cx%1 cy%2 r%3',args0:[{type:'input_value',name:'X',check:'Number'},{type:'input_value',name:'Y',check:'Number'},{type:'input_value',name:'R',check:'Number'}],previousStatement:null,nextStatement:null,colour:80})}}
+      Blockly.JavaScript.canvas_circle=b=>'if(__ctx){__ctx.beginPath();__ctx.arc('+(Blockly.JavaScript.valueToCode(b,'X',0)||'0')+','+(Blockly.JavaScript.valueToCode(b,'Y',0)||'0')+','+(Blockly.JavaScript.valueToCode(b,'R',0)||'20')+',0,Math.PI*2);__ctx.fill()}\n'
+      Blockly.Blocks.canvas_line={init(){this.jsonInit({message0:'线 (%1,%2) 到 (%3,%4)',args0:[{type:'input_value',name:'X1',check:'Number'},{type:'input_value',name:'Y1',check:'Number'},{type:'input_value',name:'X2',check:'Number'},{type:'input_value',name:'Y2',check:'Number'}],previousStatement:null,nextStatement:null,colour:80})}}
+      Blockly.JavaScript.canvas_line=b=>{const p=[Blockly.JavaScript.valueToCode(b,'X1',0)||'0',Blockly.JavaScript.valueToCode(b,'Y1',0)||'0',Blockly.JavaScript.valueToCode(b,'X2',0)||'50',Blockly.JavaScript.valueToCode(b,'Y2',0)||'50'];return'if(__ctx){__ctx.beginPath();__ctx.moveTo('+p[0]+','+p[1]+');__ctx.lineTo('+p[2]+','+p[3]+');__ctx.stroke()}\n'}
+      Blockly.Blocks.canvas_arc={init(){this.jsonInit({message0:'弧 (%1,%2) r%3 从%4°到%5°',args0:[{type:'input_value',name:'X',check:'Number'},{type:'input_value',name:'Y',check:'Number'},{type:'input_value',name:'R',check:'Number'},{type:'input_value',name:'S',check:'Number'},{type:'input_value',name:'E',check:'Number'}],previousStatement:null,nextStatement:null,colour:80})}}
+      Blockly.JavaScript.canvas_arc=b=>'if(__ctx){__ctx.beginPath();__ctx.arc('+(Blockly.JavaScript.valueToCode(b,'X',0)||'0')+','+(Blockly.JavaScript.valueToCode(b,'Y',0)||'0')+','+(Blockly.JavaScript.valueToCode(b,'R',0)||'20')+','+(Blockly.JavaScript.valueToCode(b,'S',0)||'0')+'*Math.PI/180,'+(Blockly.JavaScript.valueToCode(b,'E',0)||'90')+'*Math.PI/180);__ctx.stroke()}\n'
+      Blockly.Blocks.canvas_clear={init(){this.jsonInit({message0:'清空画布',previousStatement:null,nextStatement:null,colour:80})}}
+      Blockly.JavaScript.canvas_clear=()=>'if(__ctx&&__canvas){__ctx.clearRect(0,0,__canvas.width,__canvas.height)}\n'
+      Blockly.Blocks.canvas_text={init(){this.jsonInit({message0:'文字 %1 在 (%2,%3)',args0:[{type:'input_value',name:'TEXT'},{type:'input_value',name:'X',check:'Number'},{type:'input_value',name:'Y',check:'Number'}],previousStatement:null,nextStatement:null,colour:80})}}
+      Blockly.JavaScript.canvas_text=b=>'if(__ctx){__ctx.font="14px sans-serif";__ctx.fillText('+(Blockly.JavaScript.valueToCode(b,'TEXT',0)||'""')+','+(Blockly.JavaScript.valueToCode(b,'X',0)||'0')+','+(Blockly.JavaScript.valueToCode(b,'Y',0)||'20')+')}\n'
+      Blockly.Blocks.canvas_font={init(){this.jsonInit({message0:'字体大小 %1',args0:[{type:'field_number',name:'S',value:16}],previousStatement:null,nextStatement:null,colour:80})}}
+      Blockly.JavaScript.canvas_font=b=>'if(__ctx){__ctx.font="'+b.getFieldValue('S')+'px sans-serif"}\n'
+      Blockly.Blocks.canvas_opacity={init(){this.jsonInit({message0:'透明度 %1',args0:[{type:'input_value',name:'V',check:'Number'}],previousStatement:null,nextStatement:null,colour:80})}}
+      Blockly.JavaScript.canvas_opacity=b=>'if(__ctx){__ctx.globalAlpha='+(Blockly.JavaScript.valueToCode(b,'V',0)||'1')+'}\n'
+      Blockly.Blocks.canvas_bg={init(){this.jsonInit({message0:'画布背景色 %1',args0:[{type:'input_value',name:'C',check:'String'}],previousStatement:null,nextStatement:null,colour:80})}}
+      Blockly.JavaScript.canvas_bg=b=>'if(__ctx&&__canvas){__ctx.save();__ctx.fillStyle='+(Blockly.JavaScript.valueToCode(b,'C',0)||'"#fff"')+';__ctx.fillRect(0,0,__canvas.width,__canvas.height);__ctx.restore()}\n'
+      // ---- 音频 ----
+      Blockly.Blocks.audio_tone={init(){this.jsonInit({message0:'音调 %1 Hz %2 ms',args0:[{type:'input_value',name:'F',check:'Number'},{type:'input_value',name:'D',check:'Number'}],previousStatement:null,nextStatement:null,colour:340})}}
+      Blockly.JavaScript.audio_tone=b=>{const f=Blockly.JavaScript.valueToCode(b,'F',0)||'440',d=Blockly.JavaScript.valueToCode(b,'D',0)||'200';return'try{var _ac=new(window.AudioContext||window.webkitAudioContext)();var _o=_ac.createOscillator();_o.type="sine";_o.frequency.value='+f+';_o.connect(_ac.destination);_o.start();_o.stop(_ac.currentTime+'+d+'/1000)}catch(e){}\n'}
+      Blockly.Blocks.audio_note={init(){this.jsonInit({message0:'音符 %1 %2 ms',args0:[{type:'field_dropdown',name:'NOTE',options:[['C4(Do)','262'],['D4(Re)','294'],['E4(Mi)','330'],['F4(Fa)','349'],['G4(So)','392'],['A4(La)','440'],['B4(Si)','494'],['C5(高Do)','523']]},{type:'input_value',name:'D',check:'Number'}],previousStatement:null,nextStatement:null,colour:340})}}
+      Blockly.JavaScript.audio_note=b=>{const f=b.getFieldValue('NOTE'),d=Blockly.JavaScript.valueToCode(b,'D',0)||'200';return'try{var _ac=new(window.AudioContext||window.webkitAudioContext)();var _o=_ac.createOscillator();_o.type="sine";_o.frequency.value='+f+';_o.connect(_ac.destination);_o.start();_o.stop(_ac.currentTime+'+d+'/1000)}catch(e){}\n'}
+      // ---- DOM ----
+      Blockly.Blocks.dom_get={init(){this.jsonInit({message0:'元素 %1',args0:[{type:'input_value',name:'S',check:'String'}],output:'Element',colour:300})}}
+      Blockly.JavaScript.dom_get=b=>['document.querySelector('+(Blockly.JavaScript.valueToCode(b,'S',0)||'""')+')',Blockly.JavaScript.ORDER_MEMBER]
+      Blockly.Blocks.dom_text={init(){this.jsonInit({message0:'%1 文本 = %2',args0:[{type:'input_value',name:'E',check:'Element'},{type:'input_value',name:'T',check:'String'}],previousStatement:null,nextStatement:null,colour:300})}}
+      Blockly.JavaScript.dom_text=b=>{const e=Blockly.JavaScript.valueToCode(b,'E',0)||'null';return e+'&&('+e+'.textContent='+(Blockly.JavaScript.valueToCode(b,'T',0)||'""')+');\n'}
+      Blockly.Blocks.dom_style={init(){this.jsonInit({message0:'%1 样式 %2 = %3',args0:[{type:'input_value',name:'E',check:'Element'},{type:'field_input',name:'P',text:'color'},{type:'input_value',name:'V',check:'String'}],previousStatement:null,nextStatement:null,colour:300})}}
+      Blockly.JavaScript.dom_style=b=>{const e=Blockly.JavaScript.valueToCode(b,'E',0)||'null';return e+'&&('+e+'.style.'+b.getFieldValue('P')+'='+(Blockly.JavaScript.valueToCode(b,'V',0)||'""')+');\n'}
+      Blockly.Blocks.dom_html={init(){this.jsonInit({message0:'%1 HTML = %2',args0:[{type:'input_value',name:'E',check:'Element'},{type:'input_value',name:'H',check:'String'}],previousStatement:null,nextStatement:null,colour:300})}}
+      Blockly.JavaScript.dom_html=b=>{const e=Blockly.JavaScript.valueToCode(b,'E',0)||'null';return e+'&&('+e+'.innerHTML='+(Blockly.JavaScript.valueToCode(b,'H',0)||'""')+');\n'}
+      // ---- 事件 ----
+      Blockly.Blocks.event_click={init(){this.jsonInit({message0:'%1 被点击',args0:[{type:'input_value',name:'E',check:'Element'}],message1:'执行 %1',args1:[{type:'input_statement',name:'H'}],previousStatement:null,nextStatement:null,colour:280})}}
+      Blockly.JavaScript.event_click=b=>{const e=Blockly.JavaScript.valueToCode(b,'E',0)||'null';return e+'&&'+e+'.addEventListener("click",function(){'+(Blockly.JavaScript.statementToCode(b,'H')||'')+'});\n'}
+      Blockly.Blocks.event_key={init(){this.jsonInit({message0:'按键按下',message1:'执行 %1',args1:[{type:'input_statement',name:'H'}],previousStatement:null,nextStatement:null,colour:280})}}
+      Blockly.JavaScript.event_key=b=>'document.addEventListener("keydown",function(e){__vars["按键"]=e.key;'+(Blockly.JavaScript.statementToCode(b,'H')||'')+'});\n'
+      Blockly.Blocks.event_mouse={init(){this.jsonInit({message0:'鼠标移动',message1:'执行 %1',args1:[{type:'input_statement',name:'H'}],previousStatement:null,nextStatement:null,colour:280})}}
+      Blockly.JavaScript.event_mouse=b=>'document.addEventListener("mousemove",function(e){__vars["鼠标X"]=e.clientX;__vars["鼠标Y"]=e.clientY;'+(Blockly.JavaScript.statementToCode(b,'H')||'')+'});\n'
+      Blockly.Blocks.mouse_x={init(){this.jsonInit({message0:'鼠标 X',output:'Number',colour:280})}}
+      Blockly.JavaScript.mouse_x=()=>['(__vars["鼠标X"]||0)',Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.mouse_y={init(){this.jsonInit({message0:'鼠标 Y',output:'Number',colour:280})}}
+      Blockly.JavaScript.mouse_y=()=>['(__vars["鼠标Y"]||0)',Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.key_name={init(){this.jsonInit({message0:'按键名',output:'String',colour:280})}}
+      Blockly.JavaScript.key_name=()=>['(__vars["按键"]||"")',Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.win_width={init(){this.jsonInit({message0:'窗口宽',output:'Number',colour:280})}}
+      Blockly.JavaScript.win_width=()=>['window.innerWidth',Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.win_height={init(){this.jsonInit({message0:'窗口高',output:'Number',colour:280})}}
+      Blockly.JavaScript.win_height=()=>['window.innerHeight',Blockly.JavaScript.ORDER_ATOMIC]
+      Blockly.Blocks.input_val={init(){this.jsonInit({message0:'%1 输入值',args0:[{type:'input_value',name:'E',check:'Element'}],output:'String',colour:280})}}
+      Blockly.JavaScript.input_val=b=>['('+(Blockly.JavaScript.valueToCode(b,'E',0)||'null')+')&&('+(Blockly.JavaScript.valueToCode(b,'E',0)||'null')+').value',Blockly.JavaScript.ORDER_MEMBER]
+      // ---- 网络 ----
+      Blockly.Blocks.encode_uri={init(){this.jsonInit({message0:'URI编码 %1',args0:[{type:'input_value',name:'S',check:'String'}],output:'String',colour:200})}}
+      Blockly.JavaScript.encode_uri=b=>['encodeURIComponent('+(Blockly.JavaScript.valueToCode(b,'S',0)||'""')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      Blockly.Blocks.decode_uri={init(){this.jsonInit({message0:'URI解码 %1',args0:[{type:'input_value',name:'S',check:'String'}],output:'String',colour:200})}}
+      Blockly.JavaScript.decode_uri=b=>['decodeURIComponent('+(Blockly.JavaScript.valueToCode(b,'S',0)||'""')+')',Blockly.JavaScript.ORDER_FUNCTION_CALL]
+      // ---- 广播 ----
+      Blockly.Blocks.broadcast={init(){this.jsonInit({message0:'广播 "%1" %2',args0:[{type:'field_input',name:'C',text:'事件'},{type:'input_value',name:'M'}],previousStatement:null,nextStatement:null,colour:330})}}
+      Blockly.JavaScript.broadcast=b=>'window.dispatchEvent(new CustomEvent("z_'+b.getFieldValue('C')+'",{detail:'+(Blockly.JavaScript.valueToCode(b,'M',0)||'null')+'}));\n'
+      Blockly.Blocks.on_broadcast={init(){this.jsonInit({message0:'收到广播 "%1"',args0:[{type:'field_input',name:'C',text:'事件'}],message1:'执行 %1',args1:[{type:'input_statement',name:'H'}],previousStatement:null,nextStatement:null,colour:330})}}
+      Blockly.JavaScript.on_broadcast=b=>'document.addEventListener("z_'+b.getFieldValue('C')+'",function(e){__vars["广播内容"]=e.detail;'+(Blockly.JavaScript.statementToCode(b,'H')||'')+'});\n'
+      Blockly.Blocks.broadcast_data={init(){this.jsonInit({message0:'广播数据',output:'String',colour:330})}}
+      Blockly.JavaScript.broadcast_data=()=>['__vars["广播内容"]',Blockly.JavaScript.ORDER_ATOMIC]
+    }
+    // ===== 工作区 =====
+    function initWorkspace(){
+      workspace=Blockly.inject('blocklyDiv',{renderer:'zelos',toolbox:{kind:'categoryToolbox',contents:[
+        {kind:'category',name:'程序',colour:270,contents:[{kind:'block',type:'start'}]},
+        {kind:'category',name:'常量',colour:230,contents:[{kind:'block',type:'num'},{kind:'block',type:'txt'},{kind:'block',type:'bool_true'},{kind:'block',type:'bool_false'},{kind:'block',type:'pi'},{kind:'block',type:'euler'},{kind:'block',type:'phi'}]},
+        {kind:'category',name:'文本',colour:160,contents:[{kind:'block',type:'print'},{kind:'block',type:'text_join'},{kind:'block',type:'text_length'},{kind:'block',type:'text_substring'},{kind:'block',type:'text_replace'},{kind:'block',type:'text_upper'},{kind:'block',type:'text_lower'},{kind:'block',type:'text_trim'},{kind:'block',type:'text_split'},{kind:'block',type:'text_includes'},{kind:'block',type:'text_index'},{kind:'block',type:'text_char_at'},{kind:'block',type:'text_starts'},{kind:'block',type:'text_ends'},{kind:'block',type:'text_pad_start'},{kind:'block',type:'text_pad_end'},{kind:'block',type:'text_repeat'},{kind:'block',type:'text_reverse'},{kind:'block',type:'template'},{kind:'block',type:'char_code'},{kind:'block',type:'from_char_code'},{kind:'block',type:'to_string'}]},
+        {kind:'category',name:'数字',colour:230,contents:[{kind:'block',type:'math_add'},{kind:'block',type:'math_sub'},{kind:'block',type:'math_mul'},{kind:'block',type:'math_div'},{kind:'block',type:'math_mod'},{kind:'block',type:'math_pow'},{kind:'block',type:'math_abs'},{kind:'block',type:'math_round'},{kind:'block',type:'math_floor'},{kind:'block',type:'math_ceil'},{kind:'block',type:'math_sqrt'},{kind:'block',type:'math_sign'},{kind:'block',type:'math_sin'},{kind:'block',type:'math_cos'},{kind:'block',type:'math_tan'},{kind:'block',type:'math_log'},{kind:'block',type:'math_log10'},{kind:'block',type:'math_log2'},{kind:'block',type:'random'},{kind:'block',type:'math_min'},{kind:'block',type:'math_max'},{kind:'block',type:'math_clamp'},{kind:'block',type:'math_lerp'},{kind:'block',type:'math_map'},{kind:'block',type:'is_even'},{kind:'block',type:'is_odd'},{kind:'block',type:'is_positive'},{kind:'block',type:'bit_and'},{kind:'block',type:'bit_or'},{kind:'block',type:'bit_xor'},{kind:'block',type:'bit_lshift'},{kind:'block',type:'bit_rshift'},{kind:'block',type:'to_number'},{kind:'block',type:'is_number'},{kind:'block',type:'is_string'},{kind:'block',type:'is_array'},{kind:'block',type:'is_null'},{kind:'block',type:'type_of'}]},
+        {kind:'category',name:'逻辑',colour:210,contents:[{kind:'block',type:'cmp_eq'},{kind:'block',type:'cmp_neq'},{kind:'block',type:'cmp_gt'},{kind:'block',type:'cmp_lt'},{kind:'block',type:'cmp_gte'},{kind:'block',type:'cmp_lte'},{kind:'block',type:'logic_and'},{kind:'block',type:'logic_or'},{kind:'block',type:'logic_not'}]},
+        {kind:'category',name:'控制',colour:120,contents:[{kind:'block',type:'wait'},{kind:'block',type:'repeat'},{kind:'block',type:'for_each'},{kind:'block',type:'while_loop'},{kind:'block',type:'repeat_until'},{kind:'block',type:'break_block'},{kind:'block',type:'continue_block'},{kind:'block',type:'ifelse'},{kind:'block',type:'switch_case'},{kind:'block',type:'try_catch'},{kind:'block',type:'throw_error'}]},
+        {kind:'category',name:'函数',colour:290,contents:[{kind:'block',type:'func_def'},{kind:'block',type:'func_params'},{kind:'block',type:'func_call'},{kind:'block',type:'func_call_val'},{kind:'block',type:'func_args'}]},
+        {kind:'category',name:'变量',colour:330,contents:[{kind:'block',type:'var_set'},{kind:'block',type:'var_get'},{kind:'block',type:'var_change'}]},
+        {kind:'category',name:'列表',colour:260,contents:[{kind:'block',type:'list_new'},{kind:'block',type:'list_push'},{kind:'block',type:'list_get'},{kind:'block',type:'list_len'},{kind:'block',type:'list_remove'},{kind:'block',type:'list_insert'},{kind:'block',type:'list_set'},{kind:'block',type:'list_clear'},{kind:'block',type:'list_includes'},{kind:'block',type:'list_find'},{kind:'block',type:'list_join'},{kind:'block',type:'list_sort'},{kind:'block',type:'list_reverse'},{kind:'block',type:'list_slice'},{kind:'block',type:'list_range'},{kind:'block',type:'list_sum'},{kind:'block',type:'list_min'},{kind:'block',type:'list_max'}]},
+        {kind:'category',name:'字典',colour:190,contents:[{kind:'block',type:'dict_new'},{kind:'block',type:'dict_set'},{kind:'block',type:'dict_get'},{kind:'block',type:'dict_has'},{kind:'block',type:'dict_del'},{kind:'block',type:'dict_keys'},{kind:'block',type:'dict_vals'},{kind:'block',type:'dict_entries'},{kind:'block',type:'dict_size'}]},
+        {kind:'category',name:'交互',colour:30,contents:[{kind:'block',type:'alert'},{kind:'block',type:'prompt_input'},{kind:'block',type:'answer'},{kind:'block',type:'confirm_dialog'},{kind:'block',type:'copy_clipboard'},{kind:'block',type:'open_url'},{kind:'block',type:'reload_page'},{kind:'block',type:'download_file'}]},
+        {kind:'category',name:'JSON',colour:200,contents:[{kind:'block',type:'json_parse'},{kind:'block',type:'json_stringify'},{kind:'block',type:'encode_uri'},{kind:'block',type:'decode_uri'}]},
+        {kind:'category',name:'日期',colour:180,contents:[{kind:'block',type:'time_now'},{kind:'block',type:'date_today'},{kind:'block',type:'time_str'},{kind:'block',type:'date_format'},{kind:'block',type:'date_year'},{kind:'block',type:'date_month'},{kind:'block',type:'date_day'}]},
+        {kind:'category',name:'颜色',colour:50,contents:[{kind:'block',type:'color_rgb'},{kind:'block',type:'color_random'},{kind:'block',type:'color_hex'},{kind:'block',type:'color_r'}]},
+        {kind:'category',name:'存储',colour:40,contents:[{kind:'block',type:'store_set'},{kind:'block',type:'store_get'},{kind:'block',type:'store_del'},{kind:'block',type:'store_clear'}]},
+        {kind:'category',name:'画布',colour:80,contents:[{kind:'block',type:'canvas_new'},{kind:'block',type:'canvas_color'},{kind:'block',type:'canvas_width'},{kind:'block',type:'canvas_opacity'},{kind:'block',type:'canvas_bg'},{kind:'block',type:'canvas_rect'},{kind:'block',type:'canvas_circle'},{kind:'block',type:'canvas_line'},{kind:'block',type:'canvas_arc'},{kind:'block',type:'canvas_text'},{kind:'block',type:'canvas_font'},{kind:'block',type:'canvas_clear'}]},
+        {kind:'category',name:'音频',colour:340,contents:[{kind:'block',type:'audio_tone'},{kind:'block',type:'audio_note'}]},
+        {kind:'category',name:'DOM',colour:300,contents:[{kind:'block',type:'dom_get'},{kind:'block',type:'dom_text'},{kind:'block',type:'dom_html'},{kind:'block',type:'dom_style'}]},
+        {kind:'category',name:'事件',colour:280,contents:[{kind:'block',type:'event_click'},{kind:'block',type:'event_key'},{kind:'block',type:'event_mouse'},{kind:'block',type:'mouse_x'},{kind:'block',type:'mouse_y'},{kind:'block',type:'key_name'},{kind:'block',type:'win_width'},{kind:'block',type:'win_height'},{kind:'block',type:'input_val'}]},
+        {kind:'category',name:'广播',colour:330,contents:[{kind:'block',type:'broadcast'},{kind:'block',type:'on_broadcast'},{kind:'block',type:'broadcast_data'}]}
+      ]},grid:{spacing:20,length:3,colour:'#30363d'},trashcan:true,zoom:{controls:true,wheel:true,startScale:1,maxScale:3,minScale:.3}});
+      window.addEventListener('resize',()=>Blockly.svgResize(workspace));
+      workspace.addChangeListener(e=>{if(e.type!=='ui'){pushUndo();if(!codeDirty)updateCodePreview()}})
+    }
+    // ===== 执行引擎 =====
+    async function executeCode(fullscreen){
+      clearOutput();setRunningState();
+      if(fullscreen)openFullscreen();
+      els.outputPanel.classList.remove('collapsed');els.outputPanel.style.maxHeight='240px';
+      if(!workspace.getBlocksByType('start').length){appendOutput('请放置"开始运行"积木。');setDoneState(true);return}
+      let code;
+      if(codeDirty&&els.codePreview.value.trim()){
+        code=els.codePreview.value;
+      }else{
+        try{code=Blockly.JavaScript.workspaceToCode(workspace)}catch(e){appendOutput('生成错误：'+e.message);setDoneState(true);return}
+      }
+      if(!code.trim()){appendOutput('无可执行积木。');setDoneState(true);return}
+      const __vars={};let __ctx,__canvas;
+      function __print(...a){appendOutput(a.map(x=>x===null?'null':x===undefined?'undefined':typeof x==='object'?JSON.stringify(x):String(x)).join(' '))}
+      function __sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+      try{await new Function('__print','__sleep','__vars','__ctx','__canvas','try{'+code+'}catch(e){__print("错误: "+e.message)}')(__print,__sleep,__vars,__ctx,__canvas);appendOutput('执行完毕');setDoneState(false)}catch(e){appendOutput('运行错误：'+e.message);setDoneState(true)}
+    }
+    function saveWorkspace(){try{const x=Blockly.Xml.workspaceToDom(workspace);localStorage.setItem(STORAGE_KEY,Blockly.Xml.domToText(x))}catch(e){}}
+    function loadWorkspace(){try{const t=localStorage.getItem(STORAGE_KEY);if(t){const x=Blockly.utils.xml.textToDom(t);workspace.clear();Blockly.Xml.domToWorkspace(x,workspace)}}catch(e){}}
+    // ===== ZCode .zc 文件格式 (自定义源码格式) =====
+    function saveZCFile(){
+      if(!workspace){showToast('未就绪');return}
+      if(!workspace.getAllBlocks(false).length){showToast('工作区为空');return}
+      try{
+        const xml=Blockly.Xml.workspaceToDom(workspace);
+        const xmlText=Blockly.Xml.domToText(xml);
+        const now=new Date();const pad=n=>String(n).padStart(2,'0');
+        const ts=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        const header=`# ZCode Source File (.zc)\n# Generated: ${ts}\n# ──────────────────────────────────\n\n`;
+        const fullContent=header+xmlText;
+        if(window.electronAPI){
+          window.electronAPI.saveFile(fullContent,`${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}.zc`).then(r=>{if(r.success)showToast('已保存');else if(r.error)showToast('保存失败: '+r.error)});
+        }else{
+          const b=new Blob([fullContent],{type:'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');
+          a.href=u;a.download=`${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.zc`;
+          document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);showToast('已保存 .zc 源码文件');
+        }
+      }catch(e){showToast('保存失败: '+e.message)}
+    }
+    function loadZCFile(content){
+      if(!workspace){showToast('未就绪');return}
+      try{
+        let raw=content;
+        raw=raw.replace(/^#.*$/gm,'').replace(/^\s*[\r\n]/gm,'').trim();
+        const xml=Blockly.utils.xml.textToDom(raw);
+        workspace.clear();Blockly.Xml.domToWorkspace(xml,workspace);
+        saveWorkspace();showToast('已加载 .zc 源码文件');
+      }catch(ex){showToast('加载失败: '+ex.message)}
+    }
+    function openFilePicker(){
+      if(window.electronAPI){
+        window.electronAPI.openFile().then(r=>{if(r.success)loadZCFile(r.content)});
+      }else{
+        const i=document.createElement('input');i.type='file';i.accept='.zc,.zcode';
+        i.onchange=function(){if(this.files[0]){const f=this.files[0];const reader=new FileReader();reader.onload=e=>loadZCFile(e.target.result);reader.readAsText(f)}};i.click()
+      }
+    }
+    // ===== 主题 =====
+    function setTheme(t){document.body.classList.toggle('light',t==='light');const w=els.themeToggle.clientWidth/2;els.themeIndicator.style.left=t==='dark'?'4px':w+4+'px';els.themeIndicator.style.width=w-6+'px';els.themeToggle.querySelectorAll('.theme-btn').forEach(b=>b.classList.toggle('active',b.dataset.theme===t));localStorage.setItem('zcode_theme',t)}
+    els.themeToggle.querySelectorAll('.theme-btn').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.theme)));
+    // ===== 事件绑定 =====
+    els.runBtn.addEventListener('click',()=>executeCode(false));els.fullBtn.addEventListener('click',()=>executeCode(true));
+    els.saveBtn.addEventListener('click',saveZCFile);els.loadBtn.addEventListener('click',openFilePicker);
+    els.clearBtn.addEventListener('click',()=>{if(confirm('清空所有积木？')){workspace.clear();clearOutput();undoStack=[];redoStack=[];els.codePreview.value='';codeDirty=false;}});
+    document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();executeCode(false)}if(e.ctrlKey&&e.key==='s'){e.preventDefault();saveZCFile()}if(e.ctrlKey&&e.key==='o'){e.preventDefault();openFilePicker()}});
+    document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&(f.name.endsWith('.zc')||f.name.endsWith('.zcode'))){const reader=new FileReader();reader.onload=ev=>loadZCFile(ev.target.result);reader.readAsText(f)}});
+    window.addEventListener('beforeunload',saveWorkspace);
+    // ===== 启动 =====
+    window.onload=()=>{
+      if(typeof Blockly==='undefined'){els.globalLoader.classList.add('hidden');els.outputContent.innerHTML='<div style="color:#f85149;padding:20px;font-size:14px;">⚠️ Blockly库加载失败</div>';els.outputDot.className='output-dot error';return}
+      initBlocks();initWorkspace();loadWorkspace();const t=localStorage.getItem('zcode_theme')||'dark';setTheme(t);setTimeout(()=>els.globalLoader.classList.add('hidden'),1200);setTimeout(fixIcons,50);setTimeout(fixToolboxIcons,200);updateCodePreview()
+    }
+    function fixIcons(){document.querySelectorAll('.blocklyTrash image').forEach(img=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width','32');s.setAttribute('height','54');s.innerHTML='<rect x="2" y="20" width="28" height="32" rx="2" fill="#555"/><rect x="8" y="20" width="16" height="5" rx="1" fill="#666"/><rect x="4" y="27" width="24" height="25" rx="1" fill="#444"/><line x1="10" y1="27" x2="10" y2="48" stroke="#333" stroke-width="1"/><line x1="18" y1="27" x2="18" y2="48" stroke="#333" stroke-width="1"/><line x1="26" y1="27" x2="26" y2="48" stroke="#333" stroke-width="1"/><rect x="2" y="2" width="28" height="16" rx="2" fill="#555"/><rect x="6" y="2" width="20" height="5" rx="1" fill="#666"/><rect x="12" y="9" width="8" height="9" fill="#333"/>';img.parentNode.replaceChild(s,img)});document.querySelectorAll('.blocklyZoom image').forEach(img=>{const p=img.parentNode;const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width','32');s.setAttribute('height','32');let path='';if(p.classList.contains('blocklyZoomIn'))path='<path d="M10 16 L16 10 L22 16" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>';else if(p.classList.contains('blocklyZoomOut'))path='<path d="M10 16 L22 16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';else if(p.classList.contains('blocklyZoomReset'))path='<path d="M16 10 L16 22 M10 16 L22 16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';s.innerHTML='<circle cx="16" cy="16" r="14" fill="#555"/>'+path;img.parentNode.replaceChild(s,img)})}
+    function fixToolboxIcons(){
+      const icons={'程序':'fa-play','常量':'fa-infinity','文本':'fa-font','数字':'fa-hashtag','逻辑':'fa-toggle-on','控制':'fa-arrows-spin','函数':'fa-f','变量':'fa-xmark','列表':'fa-list','字典':'fa-book','交互':'fa-comments','JSON':'fa-braces','日期':'fa-calendar','颜色':'fa-palette','存储':'fa-database','画布':'fa-paintbrush','音频':'fa-music','DOM':'fa-code','事件':'fa-bolt','广播':'fa-bullhorn'};
+      document.querySelectorAll('.blocklyTreeLabel').forEach(el=>{const n=el.textContent.trim();const ic=icons[n];if(ic){const i=document.createElement('i');i.className='fas '+ic;i.style.cssText='margin-right:8px;font-size:12px;width:16px;text-align:center;display:inline-block;opacity:0.8;';el.insertBefore(i,el.firstChild)}})
+    }
+    setTimeout(()=>{if(!els.globalLoader.classList.contains('hidden'))els.globalLoader.classList.add('hidden')},5000)
+    })()
+  </script>
+</body>
+</html>
